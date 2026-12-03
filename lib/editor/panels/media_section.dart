@@ -15,6 +15,7 @@ import '../../video/video_frames.dart';
 import '../canvas/logo_tile.dart';
 import '../editor_controller.dart';
 import '../photo_move_mode.dart';
+import 'brand_logo_picker.dart';
 import 'fill_engine_row.dart';
 import 'section_card.dart';
 
@@ -110,6 +111,18 @@ class MediaSection extends StatelessWidget {
       ),
     );
     if (item != null) controller.setLogo(item.id);
+  }
+
+  /// A logo of the built-in brand catalog. It is copied into the logo library like any other
+  /// logo; the Brand text is filled in when it is still empty.
+  Future<void> _logoFromCatalog(BuildContext context) async {
+    final choice = await showBrandLogoPicker(context, controller.store);
+    if (choice == null) return;
+    final item = await controller.store.logos.addFromBytes(await choice.version.readBytes());
+    controller.setLogo(item.id);
+    if (controller.project.brand.trim().isEmpty) {
+      controller.update((x) => x.brand = choice.brand.name);
+    }
   }
 
   Future<void> _logoFromGallery() async {
@@ -456,6 +469,11 @@ class MediaSection extends StatelessWidget {
                   onPressed: () => _logoFromLibrary(context),
                   icon: const Icon(Icons.shield_outlined),
                   label: Text(hasLogo ? 'Replace (library)' : 'Library'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => _logoFromCatalog(context),
+                  icon: const Icon(Icons.directions_car_outlined),
+                  label: const Text('Brand catalog'),
                 ),
                 OutlinedButton.icon(
                   onPressed: _logoFromGallery,

@@ -8,6 +8,7 @@ import '../models/card_project.dart';
 import '../models/photo_fill.dart';
 import '../tag_images.dart';
 import 'album_repository.dart';
+import 'custom_logo_repository.dart';
 import 'fill_store.dart';
 import 'media_library.dart';
 import 'project_repository.dart';
@@ -23,6 +24,7 @@ class AppStore {
   final fills = FillStore();
   final projects = ProjectRepository();
   final albums = AlbumRepository();
+  final customLogos = CustomLogoRepository();
   final settings = SettingsRepository();
   final Map<String, TemplateSpec> templates = {};
 
@@ -47,6 +49,8 @@ class AppStore {
     await store.projects.init(root);
     step('Loading albums…');
     await store.albums.init(root);
+    step('Loading brand logos…');
+    await store.customLogos.init(root);
     step('Loading settings…');
     await store.settings.init(root);
     step('Loading templates…');

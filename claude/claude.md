@@ -194,6 +194,22 @@ claude/claude.md                 this file
   API both work), restore extracts to card_maker_restore, renames old root to card_maker_before_restore, deletes it after success, then the UI calls `exit(0)`.
   `file_selector ^1.0.3` (+ `file_selector_android ^0.5.0`) picks the zip and the file is copied to a temp file first (file_picker 8.x failed the CI build: compileSdk 34 vs 36 required by flutter_plugin_android_lifecycle). Tests: test/collection_test.dart.
 
+## Brand logo catalog (not compiled)
+- Built-in catalog of 435 car brands with logos: `assets/brand_logos/` (one flat folder: `<slug>.png` + `catalog.json`, 2.1 MB, must be listed in pubspec as `- assets/brand_logos/`),
+  made by `tool/make_logo_catalog.py` from github.com/filippofilip95/car-logos-dataset v2.8.0 (thumbs, 256 px, code and metadata MIT; the logos come from carlogos.org and are trademarks of their owners,
+  used only to identify the brand). Metadata per brand: name, slug, country (ISO alpha-2), founded year.
+- Each brand has `versions` = logo pictures with `from` (introduced) and `to` (replaced) years; null = not known; the logo in use now is the last one. Today every brand has ONE version (the current logo, no dates):
+  there is no ready-made source for older logos with years. To add history: put older pictures into a folder named `<slug>_<from>-<to>[_note].png` (e.g. `bmw_1963-1997.png`, `bmw_2020-.png`, `bmw_-1997.png`)
+  and run `python tool/make_logo_catalog.py --dataset <dataset dir> --history <folder>` (needs Pillow). The years differ between sources (BMW: 1917/1933/1953/1963/1997/2020 vs 1917-1936-1963-1997-2020), so they are only as good as the source.
+- App: `BrandCatalog` / `CatalogBrand` / `BrandVersion` (lib/data/brand_catalog.dart; `years` label, accent-free search via `IsoCountries.fold`), `showBrandLogoPicker` (lib/editor/panels/brand_logo_picker.dart: searchable list with
+  light plates behind the logos, a brand with several versions asks which one with its years), button "Brand catalog" in the Brand logo section of `MediaSection` (copies the picture into the logo library with
+  `logos.addFromBytes`, sets it as the card's logo and fills the Brand text when it is empty). Tests: test/brand_catalog_test.dart (also checks that every picture of the real catalog exists).
+- The person's own logos: `CustomLogo` (lib/data/models/custom_logo.dart) in `CustomLogoRepository` (`AppStore.customLogos`; custom_logos.json + pictures in custom_logos/ inside the data folder, so they are part
+  of the zip backup; a logo whose picture is missing is dropped on load). Each has a brand slug, optional `from` / `to` years and a note; a logo whose brand name matches a catalog brand (accents and case ignored) becomes one more
+  version of it, any other name makes a brand of its own (slug `my-<name>`, optional country and founded year, shown as "My brand"). `BrandCatalog.withCustom()` merges them at use time (the shipped catalog stays cached and untouched);
+  `compareVersions` sorts dated versions by year, undated ones last, shipped before custom. UI: "+" in the picker header (`showCustomLogoEditor`, lib/editor/panels/custom_logo_editor.dart: picture from the gallery or from the logo library,
+  brand, years, note), long-press a brand = all versions + "Add a version", custom versions have Edit / Delete (deleting does not touch cards that already copied the logo into their library). Tests: test/custom_logo_test.dart.
+
 ## LaMa fill (not compiled, pipeline checked in Python)
 - Settings key `fillEngine` ('patchmatch' default | 'lama'), picker `FillEngineRow` (editor/panels/fill_engine_row.dart) above the Generate button of the smart fill. `EditorController.generateSmartFill` reads it; when
   'lama' and the model is missing it answers with a message instead of silently falling back. `FillService.generate(engine:, lamaModelPath:)` -> `_generateLama`.
