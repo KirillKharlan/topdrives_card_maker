@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../data/iso_countries.dart';
 import '../../data/models/card_project.dart';
 import '../../data/models/media_item.dart';
 import '../../data/models/photo_fill.dart';
@@ -114,13 +115,16 @@ class MediaSection extends StatelessWidget {
   }
 
   /// A logo of the built-in brand catalog. It is copied into the logo library like any other
-  /// logo; the Brand text is filled in when it is still empty.
+  /// logo; the Brand text is set to the brand of the folder the logo came from.
   Future<void> _logoFromCatalog(BuildContext context) async {
     final choice = await showBrandLogoPicker(context, controller.store);
     if (choice == null) return;
     final item = await controller.store.logos.addFromBytes(await choice.version.readBytes());
     controller.setLogo(item.id);
-    if (controller.project.brand.trim().isEmpty) {
+    // The Brand text follows the folder the logo came from. If it already says that brand (only the
+    // capitals or accents differ) the person's spelling is kept.
+    final current = controller.project.brand;
+    if (IsoCountries.fold(current.trim()) != IsoCountries.fold(choice.brand.name.trim())) {
       controller.update((x) => x.brand = choice.brand.name);
     }
   }
