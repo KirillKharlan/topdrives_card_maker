@@ -16,9 +16,8 @@ class BrandLogoChoice {
 }
 
 /// Bottom sheet with the brand catalog (the shipped brands and the logos the person added):
-/// search by name or country, one compact row per brand. Tap a brand to use its logo (a brand with
-/// older logos asks which version, with the years it was in use); long-press a brand to see all of
-/// its versions and to add one of your own.
+/// search by name or country, one compact row per brand. Tapping a brand opens its folder: all its logos
+/// with the years they were in use (and a tile to add a logo of your own to that brand).
 Future<BrandLogoChoice?> showBrandLogoPicker(BuildContext context, AppStore store) {
   return showModalBottomSheet<BrandLogoChoice>(
     context: context,
@@ -56,9 +55,96 @@ class _LogoThumb extends StatelessWidget {
   }
 }
 
-/// All versions of one brand, newest first. The ones the person added can be edited or deleted.
-class _VersionsSheet extends StatelessWidget {
-  const _VersionsSheet({required this.store, required this.base, required this.slug});
+/// One tile of a brand's folder: the logo on a white plate and the years it was in use below it,
+/// like the history table of 1000logos. A logo you added has a small menu (edit / delete).
+class _VersionTile extends StatelessWidget {
+  const _VersionTile({required this.version, required this.onTap, this.onEdit, this.onDelete});
+
+  final BrandVersion version;
+  final VoidCallback onTap;
+  final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: Container(
+                    color: Colors.white,
+                    padding: const EdgeInsets.all(8),
+                    child: Image(
+                      image: ResizeImage.resizeIfNeeded(360, null, version.image),
+                      fit: BoxFit.contain,
+                      filterQuality: FilterQuality.medium,
+                      excludeFromSemantics: true,
+                      errorBuilder: (_, __, ___) =>
+                          const Icon(Icons.directions_car_outlined, color: Colors.black38),
+                    ),
+                  ),
+                ),
+                if (version.isCustom)
+                  const Positioned(
+                    top: 4,
+                    left: 4,
+                    child: Icon(Icons.person, size: 14, color: Colors.black38),
+                  ),
+                if (version.isCustom)
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    child: PopupMenuButton<String>(
+                      padding: EdgeInsets.zero,
+                      iconSize: 20,
+                      icon: const Icon(Icons.more_vert, color: Colors.black54),
+                      onSelected: (v) => v == 'edit' ? onEdit?.call() : onDelete?.call(),
+                      itemBuilder: (_) => const [
+                        PopupMenuItem(value: 'edit', child: Text('Edit')),
+                        PopupMenuItem(value: 'delete', child: Text('Delete')),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Container(
+            color: const Color(0xFF8A8A8A),
+            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  version.years,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white, fontSize: 14),
+                ),
+                if (version.note.isNotEmpty)
+                  Text(
+                    version.note,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white70, fontSize: 11),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The folder of a brand: every logo of it, oldest first, each with the years it was in use. Tap one to
+/// use it; the last tile adds a logo of your own to this brand.
+class _BrandFolderSheet extends StatelessWidget {
+  const _BrandFolderSheet({required this.store, required this.base, required this.slug});
 
   final AppStore store;
   final BrandCatalog base;
@@ -85,64 +171,92 @@ class _VersionsSheet extends StatelessWidget {
           });
           return const SizedBox(height: 80);
         }
-        return SafeArea(
+        final theme = Theme.of(context);
+        return SizedBox(
+          height: MediaQuery.of(context).size.height * 0.75,
           child: Column(
-            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 8, 0),
+                padding: const EdgeInsets.fromLTRB(16, 14, 8, 4),
                 child: Row(
                   children: [
+                    const Icon(Icons.folder_open_outlined),
+                    const SizedBox(width: 10),
                     Expanded(
-                      child: Text(brand.name, style: Theme.of(context).textTheme.titleMedium),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(brand.name, style: theme.textTheme.titleMedium),
+                          if (brand.info.isNotEmpty) Text(brand.info, style: theme.textTheme.bodySmall),
+                        ],
+                      ),
                     ),
-                    TextButton.icon(
-                      onPressed: () => showCustomLogoEditor(context, store, brand: brand),
-                      icon: const Icon(Icons.add),
-                      label: const Text('Add a version'),
+                    IconButton(
+                      icon: const Icon(Icons.close),
+                      tooltip: 'Close',
+                      onPressed: () => Navigator.pop(context),
                     ),
                   ],
                 ),
               ),
-              Flexible(
-                child: ListView(
-                  shrinkWrap: true,
-                  children: [
-                    for (final v in brand.versions.reversed)
-                      ListTile(
-                        leading: _LogoThumb(version: v, size: 56),
-                        title: Text(v.years),
-                        subtitle: Text([
-                          if (v.isCustom) 'My logo',
-                          if (v.note.isNotEmpty) v.note,
-                        ].join(' · ')),
-                        trailing: v.isCustom
-                            ? PopupMenuButton<String>(
-                                onSelected: (value) async {
-                                  final logo = _logoOf(v);
-                                  if (logo == null) return;
-                                  if (value == 'edit') {
-                                    await showCustomLogoEditor(context, store, brand: brand, existing: logo);
-                                  } else {
-                                    final ok = await confirmDialog(
-                                      context,
-                                      title: 'Delete this logo?',
-                                      message: 'Your logo of ${brand.name} (${v.years}) will be removed from the catalog. '
-                                          'Cards that already use it keep their copy.',
-                                    );
-                                    if (ok) await store.customLogos.delete(logo.id);
-                                  }
-                                },
-                                itemBuilder: (_) => const [
-                                  PopupMenuItem(value: 'edit', child: Text('Edit')),
-                                  PopupMenuItem(value: 'delete', child: Text('Delete')),
-                                ],
-                              )
-                            : null,
-                        onTap: () => Navigator.pop(context, v),
-                      ),
-                  ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                child: Text('Tap a logo to use it.', style: theme.textTheme.bodySmall),
+              ),
+              Expanded(
+                child: GridView.builder(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 8,
+                    childAspectRatio: 0.72,
+                  ),
+                  itemCount: brand.versions.length + 1,
+                  itemBuilder: (_, i) {
+                    if (i == brand.versions.length) {
+                      return InkWell(
+                        onTap: () => showCustomLogoEditor(context, store, brand: brand),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            border: Border.all(color: theme.colorScheme.outline),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: const Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.add_photo_alternate_outlined, size: 32),
+                              SizedBox(height: 6),
+                              Text('Add a logo', textAlign: TextAlign.center),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+                    final v = brand.versions[i];
+                    return _VersionTile(
+                      version: v,
+                      onTap: () => Navigator.pop(context, v),
+                      onEdit: () {
+                        final logo = _logoOf(v);
+                        if (logo != null) {
+                          showCustomLogoEditor(context, store, brand: brand, existing: logo);
+                        }
+                      },
+                      onDelete: () async {
+                        final logo = _logoOf(v);
+                        if (logo == null) return;
+                        final ok = await confirmDialog(
+                          context,
+                          title: 'Delete this logo?',
+                          message: 'Your logo of ${brand.name} (${v.years}) will be removed from the catalog. '
+                              'Cards that already use it keep their copy.',
+                        );
+                        if (ok) await store.customLogos.delete(logo.id);
+                      },
+                    );
+                  },
                 ),
               ),
             ],
@@ -177,31 +291,17 @@ class _BrandPickerSheetState extends State<_BrandPickerSheet> {
   BrandCatalog _merged(BrandCatalog base) =>
       base.withCustom(store.customLogos.items, (l) => store.customLogos.fileOf(l).path);
 
-  /// Shows every version of the brand; returns the one that was tapped (or null).
-  Future<BrandLogoChoice?> _askVersion(BrandCatalog base, CatalogBrand brand) async {
+  /// Opens the folder of the brand and, when a logo was tapped, closes the picker with it.
+  Future<void> _openFolder(BrandCatalog base, CatalogBrand brand) async {
     final version = await showModalBottomSheet<BrandVersion>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => _VersionsSheet(store: store, base: base, slug: brand.slug),
+      builder: (_) => _BrandFolderSheet(store: store, base: base, slug: brand.slug),
     );
-    if (version == null) return null;
+    if (version == null || !mounted) return;
     final fresh = _merged(base).bySlug(brand.slug) ?? brand;
-    return BrandLogoChoice(fresh, version);
-  }
-
-  Future<void> _pick(BrandCatalog base, CatalogBrand brand) async {
-    if (!brand.hasHistory) {
-      Navigator.pop(context, BrandLogoChoice(brand, brand.versions.last));
-      return;
-    }
-    final choice = await _askVersion(base, brand);
-    if (choice != null && mounted) Navigator.pop(context, choice);
-  }
-
-  Future<void> _showVersions(BrandCatalog base, CatalogBrand brand) async {
-    final choice = await _askVersion(base, brand);
-    if (choice != null && mounted) Navigator.pop(context, choice);
+    Navigator.pop(context, BrandLogoChoice(fresh, version));
   }
 
   @override
@@ -252,7 +352,7 @@ class _BrandPickerSheetState extends State<_BrandPickerSheet> {
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          'Tap a brand to use its logo. Long-press it to see all versions or add your own.',
+                          'Tap a brand to open its folder with all its logos and the years they were used.',
                           style: Theme.of(context).textTheme.bodySmall,
                         ),
                       ),
@@ -266,8 +366,7 @@ class _BrandPickerSheetState extends State<_BrandPickerSheet> {
                               itemBuilder: (_, i) {
                                 final b = brands[i];
                                 return InkWell(
-                                  onTap: () => _pick(base, b),
-                                  onLongPress: () => _showVersions(base, b),
+                                  onTap: () => _openFolder(base, b),
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                                     child: Row(
@@ -290,9 +389,11 @@ class _BrandPickerSheetState extends State<_BrandPickerSheet> {
                                             ],
                                           ),
                                         ),
-                                        if (b.hasHistory)
-                                          Text('${b.versions.length} versions',
-                                              style: Theme.of(context).textTheme.bodySmall),
+                                        Text(
+                                          b.versions.length == 1 ? '1 logo' : '${b.versions.length} logos',
+                                          style: Theme.of(context).textTheme.bodySmall,
+                                        ),
+                                        const Icon(Icons.chevron_right),
                                       ],
                                     ),
                                   ),
