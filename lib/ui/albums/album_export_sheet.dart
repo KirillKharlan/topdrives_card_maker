@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../data/models/card_project.dart';
 import '../../data/physics_export.dart';
+import '../showrum/showrum_flow.dart';
 import '../../data/repositories/app_store.dart';
 import '../../editor/export/album_exporter.dart';
 import '../../editor/export/card_exporter.dart';
@@ -82,6 +83,15 @@ Future<void> showAlbumExportSheet(
                   title: const Text('Share ZIP (PNGs + physics data)'),
                   subtitle: const Text('One picture and one json per car, and cars.json with all of them'),
                   onTap: () => go(_Mode.zip),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.sports_esports_outlined),
+                  title: const Text('Export for ShowRUm (ZIP)'),
+                  subtitle: const Text('Checks every car, cars with a problem are left out'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    exportForShowrum(context, store, cards, name: name);
+                  },
                 ),
               ],
             ),

@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ShowRUm ZIP card manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "source", "externalId", "manufacturer", "model", "year",
+    "countryCode", "bodyStyleCode", "drive", "tyres", "tier", "rq", "stats", "assets"
+  ],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "source": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{0,39}$"},
+    "externalId": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,95}$"},
+    "manufacturer": {"$ref": "#/$defs/name"},
+    "model": {"$ref": "#/$defs/name"},
+    "year": {"type": "integer", "minimum": 1886, "maximum": 2100},
+    "countryCode": {"enum": ["GB", "DE", "IT", "FR", "US", "AU", "JP", "CH", "CZ", "ES", "AT", "SE", "ZA"]},
+    "bodyStyleCode": {"enum": [0, 1, 2, 3, 4, 5, 7, 8, 9, 11]},
+    "drive": {"enum": ["FWD", "RWD", "AWD"]},
+    "tyres": {"enum": ["Tourism", "HiPerformance", "Slicks", "Offroad"]},
+    "tier": {"type": "integer", "minimum": 1, "maximum": 5},
+    "rq": {"type": "integer", "minimum": 1, "maximum": 99},
+    "stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["topSpeedMph", "acceleration", "powerHp", "torqueNm", "massKg", "handling", "braking60to0Seconds"],
+      "properties": {
+        "topSpeedMph": {"type": "number", "exclusiveMinimum": 60},
+        "powerHp": {"$ref": "#/$defs/positive"},
+        "torqueNm": {"$ref": "#/$defs/positive"},
+        "massKg": {"$ref": "#/$defs/positive"},
+        "handling": {"type": "number", "minimum": 1, "maximum": 100},
+        "clearanceLevel": {"enum": ["low", "medium", "high"]},
+        "clearanceMm": {"type": "number", "minimum": 0, "maximum": 1500},
+        "lengthMm": {"type": "number", "minimum": 1, "maximum": 20000},
+        "widthMm": {"type": "number", "minimum": 1, "maximum": 5000},
+        "braking60to0Seconds": {"$ref": "#/$defs/positive"},
+        "timeToTopSpeedSeconds": {"$ref": "#/$defs/positive"},
+        "acceleration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["primary"],
+          "properties": {
+            "primary": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["speedMph", "seconds"],
+              "properties": {
+                "speedMph": {"enum": [60, 62]},
+                "seconds": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 120}
+              }
+            },
+            "secondary": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["speedMph", "seconds"],
+              "properties": {
+                "speedMph": {"enum": [70, 100]},
+                "seconds": {"type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 120}
+              }
+            }
+          }
+        }
+      }
+    },
+    "assets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["photo"],
+      "properties": {
+        "photo": {"type": "string", "pattern": "^media/car[.](png|jpe?g|webp)$"},
+        "photoType": {"enum": ["photo", "card-template"]},
+        "logo": {"type": "string", "pattern": "^media/logo[.](png|webp)$"},
+        "photoLayout": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["x", "y", "width", "height", "fit"],
+          "properties": {
+            "x": {"type": "number", "minimum": 0, "exclusiveMaximum": 1},
+            "y": {"type": "number", "minimum": 0, "exclusiveMaximum": 1},
+            "width": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+            "height": {"type": "number", "exclusiveMinimum": 0, "maximum": 1},
+            "fit": {"enum": ["contain", "cover"]}
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "note"],
+        "properties": {
+          "kind": {"enum": ["specs", "photo", "logo", "balance"]},
+          "note": {"type": "string", "minLength": 1, "maxLength": 500},
+          "url": {"type": "string", "maxLength": 2048, "pattern": "^https?://[^\\s]+$"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": {"type": "string", "minLength": 1, "maxLength": 100, "pattern": "\\S"},
+    "positive": {"type": "number", "exclusiveMinimum": 0}
+  }
+}

@@ -17,6 +17,7 @@ class SettingsRepository extends ChangeNotifier {
   double _tyreNameOffset = 0;
   bool _betaMatches = false;
   String _fillEngine = 'patchmatch';
+  String _showrumSource = 'friend-app';
 
   List<String> get customCountries => List.unmodifiable(_customCountries);
 
@@ -34,6 +35,18 @@ class SettingsRepository extends ChangeNotifier {
   /// How the empty areas around a photo are filled: 'patchmatch' (fast, offline) or 'lama'
   /// (neural network, needs the downloaded model).
   String get fillEngine => _fillEngine;
+
+  /// The code of this app in the ShowRUm export ("source"). Together with the id of a car it tells the
+  /// game which car an import updates, so it must stay the same once cars were imported.
+  String get showrumSource => _showrumSource;
+
+  Future<void> setShowrumSource(String value) async {
+    final v = value.trim();
+    if (!RegExp(r'^[a-z0-9][a-z0-9_-]{0,39}$').hasMatch(v) || v == _showrumSource) return;
+    _showrumSource = v;
+    await _save();
+    notifyListeners();
+  }
 
   Future<void> setFillEngine(String value) async {
     if (value != 'patchmatch' && value != 'lama') return;
@@ -69,6 +82,10 @@ class SettingsRepository extends ChangeNotifier {
       if (beta is bool) _betaMatches = beta;
       final engine = data['fillEngine'];
       if (engine == 'lama') _fillEngine = 'lama';
+      final source = data['showrumSource'];
+      if (source is String && RegExp(r'^[a-z0-9][a-z0-9_-]{0,39}$').hasMatch(source)) {
+        _showrumSource = source;
+      }
       final tags = data['customTags'];
       if (tags is List) {
         for (final e in tags) {
@@ -174,5 +191,6 @@ class SettingsRepository extends ChangeNotifier {
         'tyreNameOffset': _tyreNameOffset,
         'betaMatches': _betaMatches,
         'fillEngine': _fillEngine,
+        'showrumSource': _showrumSource,
       });
 }

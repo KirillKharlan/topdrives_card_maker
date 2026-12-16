@@ -194,6 +194,36 @@ claude/claude.md                 this file
   API both work), restore extracts to card_maker_restore, renames old root to card_maker_before_restore, deletes it after success, then the UI calls `exit(0)`.
   `file_selector ^1.0.3` (+ `file_selector_android ^0.5.0`) picks the zip and the file is copied to a temp file first (file_picker 8.x failed the CI build: compileSdk 34 vs 36 required by flutter_plugin_android_lifecycle). Tests: test/collection_test.dart.
 
+## ShowRUm export (not compiled; the shape is checked with tool/showrum_check.py)
+- The game ShowRUm imports cars from a ZIP ("ShowRUm ZIP card manifest v1": documents and schemas in tool/showrum/, README-RU.txt is the owner's text). The app writes the PACK format always: `pack.json` +
+  `cards/<folder>/card.json` + `media/car.png` (+ `media/logo.png`), up to 50 cars per ZIP, 100 MiB packed / 200 MiB unpacked / 20 MiB per car, 151 files. `python tool/showrum_check.py file.zip` checks a ZIP with the
+  official schemas (`pip install jsonschema pillow`); it accepts the owner's example-export.zip.
+- Entry points: block "ShowRUm export" in the editor (`ShowrumSection`: Check / Export ZIP), "Export for ShowRUm (ZIP)" in the editor export sheet and in the album / selection export sheet. All go to
+  `exportForShowrum()` (lib/ui/showrum/showrum_flow.dart): gives every car its permanent id (`_assignIds`), builds the manifests, shows a review dialog (cars with a blocking problem are LEFT OUT, the rest is exported; the
+  source code can be changed there), makes the pictures, shares the ZIP. Cars that failed while the pictures were made are listed afterwards.
+- `ShowrumBuilder.build()` (lib/data/showrum_card.dart, pure, tests in test/showrum_test.dart) mirrors the schema: where each field comes from -
+  manufacturer/model = Brand/Model; year (2 digits read as 20xx up to 27, else 19xx); countryCode = ShowRUm block country, else the card's (must be one of GB DE IT FR US AU JP CH CZ ES AT SE ZA);
+  bodyStyleCode = ShowRUm block (required, no default); drive = card (FWD / RWD / 4WD -> AWD); tyres = ShowRUm block, else Physics tyre type (Drag, Formula, StockCar, Truck are refused with the text the owner asked for: choose a
+  supported type by hand or leave the car out); tier = ShowRUm block, else the class (S5 A4 B3 C2 D1; E and F have none); rq = card RQ (1-99); topSpeedMph = card top speed; primary acceleration = Physics accel point 1 (speed 60 or 62)
+  else card 0-60 at 60 mph; secondary = Physics accel point 2 (70 or 100 mph, slower and later than point 1); powerHp / torqueNm = Physics; massKg = Physics mass else the card weight; handling = Physics handling else the card's
+  GRIP (with a warning; ASSUMPTION: the card's Grip is the game's handling score); braking60to0Seconds = ShowRUm block (Physics only has the A/B/C brake class); timeToTopSpeedSeconds = Physics (not before the last accel point);
+  clearanceLevel = Physics ground clearance lower-cased; lengthMm / widthMm = ShowRUm block (optional, warning when both are empty). Not exported: Cd, drag multiplier, agility, hill ability, ABS, traction control, sources, photoLayout.
+- Ids: `source` = settings key `showrumSource` (default `friend-app`, the value in the owner's examples; keep it the same for ever) and `externalId` made once from brand-model-year (`makeExternalId`, a number is added when taken),
+  saved in the card (`ShowrumData` key `externalId`, saved WITHOUT changing the change date) so a later export updates the same car in the game. `ProjectRepository.duplicate` removes the id of the copy.
+- Pictures (`ShowrumImages`, lib/editor/export/showrum_images.dart): picture mode "template" = the whole card drawn offscreen like the album export (`AlbumExporter.renderCard`, no tags / prize) at 1194 px wide =
+  2 x 597 x 372, `photoType` "card-template" (the game cuts the photo out of the layout of the ORIGINAL game card, so this is right for the beta template only: 1280 x 797 is 1.606, the game frame 1.605); mode "photo" = the original
+  photo as png, scaled down (2048, 1600, 1280, 1024 px) until it is under 8 MiB, at least 512 x 256, `photoType` "photo". Automatic = template for the beta template, else the original photo. A jpg is never written (the importer
+  of the game fails on it); webp can not be written from Dart. Logo = the card's logo fitted into a transparent 512 x 512 png.
+- Tyre, country and body-style lists live in `ShowrumData` (lib/data/models/showrum_data.dart): update them when the game accepts more.
+
+## Country code placement (not compiled)
+- A text is placed by the boxes of its letters, but the empty space at the sides of a letter box differs (A, V, J almost none, M, U, I, N more, K reaches over the right edge), so with plain alignment the INK of some country codes sat a few
+  pixels to one side (beta, centred, size 72: VI -2.4 px ... HK +1.8 px from the typical position, 4.1 px spread; standard/modern, right aligned, size 66.6: 4.5 px spread; the real ink of rendered codes matches the formula within 0.5 px).
+- Fix: `opticalShift(text, fontSize, align)` (lib/editor/canvas/glyph_bearings.dart, table of left/right bearings of A-Z and 0-9 of RobotoCondensed Bold, made by `python tool/country_code_check.py --table`) moves the text so its ink sits like
+  the ink of a TYPICAL code (median over all ISO codes), so typical codes do not move and the outliers do. Used only by the country field: `FieldText(optical: true)` in card_view.dart (centre, left and right alignments).
+  The year field is NOT corrected (digits of this font are tabular, but a 1 has more empty space on the left than other digits): if year digits also look off, pass `optical: true` there and add digits to the table logic.
+  `python tool/country_code_check.py` prints how far the codes are spread for every template. Tests: test/glyph_bearings_test.dart.
+
 ## Brand logo catalog (not compiled)
 - Built-in catalog of 435 car brands with logos: `assets/brand_logos/` (one flat folder: `<slug>.png` + `catalog.json`, 2.1 MB, must be listed in pubspec as `- assets/brand_logos/`),
   made by `tool/make_logo_catalog.py` from github.com/filippofilip95/car-logos-dataset v2.8.0 (thumbs, 256 px, code and metadata MIT; the logos come from carlogos.org and are trademarks of their owners,

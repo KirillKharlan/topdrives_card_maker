@@ -3,6 +3,7 @@ import 'card_style.dart';
 import 'card_tag.dart';
 import 'photo_fill.dart';
 import 'photo_transform.dart';
+import 'showrum_data.dart';
 
 /// One fan-made card. Photos/logos are referenced by library id, so a project
 /// survives when its photo is replaced, removed or deleted from the library.
@@ -46,11 +47,13 @@ class CardProject {
     this.prize = false,
     this.favorite = false,
     CarPhysics? physics,
+    ShowrumData? showrum,
     this.prizeText = defaultPrizeText,
     List<CardTag>? tags,
     DateTime? updatedAt,
   })  : tags = tags ?? <CardTag>[],
         physics = physics ?? CarPhysics(),
+        showrum = showrum ?? ShowrumData(),
         updatedAt = updatedAt ?? DateTime.now();
 
   /// Longest clip of a video card and the one chosen for a new video.
@@ -130,6 +133,9 @@ class CardProject {
 
   /// The hidden numbers of the game's simulation, typed in by hand (exported in the ZIP).
   CarPhysics physics;
+
+  /// What the ShowRUm export needs besides the card and its physics (body style, braking time, ...).
+  ShowrumData showrum;
   bool prize;
   String prizeText;
   /// Tags shown above the card, left to right (ready-made or custom).
@@ -191,6 +197,7 @@ class CardProject {
         'rq': rq,
         'favorite': favorite,
         if (physics.isNotEmpty) 'physics': physics.toJson(),
+        if (showrum.isNotEmpty) 'showrum': showrum.toJson(),
         'prize': prize,
         'prizeText': prizeText,
         'tags': tags.map((t) => t.toJson()).toList(),
@@ -251,6 +258,7 @@ class CardProject {
       rq: s('rq', ''),
       favorite: j['favorite'] as bool? ?? false,
       physics: CarPhysics.fromJson(j['physics'] as Map<String, dynamic>?),
+      showrum: ShowrumData.fromJson(j['showrum'] as Map<String, dynamic>?),
       prize: (j['prize'] as bool?) ?? false,
       prizeText: s('prizeText', defaultPrizeText),
       tags: tags,

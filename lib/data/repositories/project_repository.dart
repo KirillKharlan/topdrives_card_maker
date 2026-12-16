@@ -52,6 +52,8 @@ class ProjectRepository extends ChangeNotifier {
       ..id = CardProject.newId()
       ..name = '${source.name} copy'
       ..updatedAt = DateTime.now();
+    // a copy is another car for ShowRUm: it gets its own external id when it is exported
+    copy.showrum.values.remove('externalId');
     await save(copy);
     return copy;
   }

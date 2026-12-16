@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../data/physics_export.dart';
+import '../../ui/showrum/showrum_flow.dart';
 import '../../video/video_exporter.dart';
 import '../editor_controller.dart';
 import 'card_exporter.dart';
@@ -296,6 +297,15 @@ Future<void> showExportSheet(BuildContext context, EditorController c) {
                       ? 'The physics fields are empty'
                       : '${c.project.physics.filled} physics fields filled in'),
                   onTap: deliverZip,
+                ),
+                ListTile(
+                  leading: const Icon(Icons.sports_esports_outlined),
+                  title: const Text('Export for ShowRUm (ZIP)'),
+                  subtitle: const Text('Checks the car first'),
+                  onTap: () {
+                    Navigator.pop(sheetContext);
+                    exportForShowrum(context, c.store, [c.project]);
+                  },
                 ),
                 if (hasPhoto) ...[
                   const Divider(height: 1),

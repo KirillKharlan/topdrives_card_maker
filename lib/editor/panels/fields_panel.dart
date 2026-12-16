@@ -6,6 +6,7 @@ import 'extras_section.dart';
 import 'media_section.dart';
 import 'options_section.dart';
 import 'physics_section.dart';
+import 'showrum_section.dart';
 import 'size_section.dart';
 import 'text_section.dart';
 
@@ -32,6 +33,7 @@ class FieldsPanel extends StatelessWidget {
           OptionsSection(controller: controller),
           ExtrasSection(controller: controller),
           PhysicsSection(controller: controller),
+          ShowrumSection(controller: controller),
         ],
       ),
     );
