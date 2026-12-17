@@ -14,17 +14,27 @@ class FieldText extends StatelessWidget {
   final List<(String, bool)> parts;
 
   /// Places the text so its baseline lies exactly on [baselineY].
+  /// Text wider than the field gets a smaller font and keeps the same baseline.
   Widget _onBaseline(double baselineY) {
-    final span = TextSpan(children: [
-      for (final (value, bold) in parts)
-        TextSpan(text: value, style: cardTextStyle(rect.size * scale, bold: bold, color: rect.color)),
-    ]);
+    TextSpan spanOf(double size) => TextSpan(children: [
+          for (final (value, bold) in parts)
+            TextSpan(text: value, style: cardTextStyle(size, bold: bold, color: rect.color)),
+        ]);
+    final size = rect.size * scale;
+    var span = spanOf(size);
     final painter = TextPainter(
       text: span,
       textDirection: TextDirection.ltr,
       maxLines: 1,
       textScaler: TextScaler.noScaling,
     )..layout();
+    if (painter.width > rect.w) {
+      // 0.99: a little room, glyph widths do not shrink exactly with the size.
+      span = spanOf(size * rect.w / painter.width * 0.99);
+      painter
+        ..text = span
+        ..layout();
+    }
     final distance = painter.computeDistanceToActualBaseline(TextBaseline.alphabetic);
     painter.dispose();
     return Positioned(

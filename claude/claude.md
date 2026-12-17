@@ -383,3 +383,9 @@ claude/claude.md                 this file
 - Options researched: on-device Stable Diffusion needs 1-4 GB of model files and 5-15 s on a Snapdragon NPU (Qualcomm/MNN/QNN demos) or 20-60 s on ordinary phones; research models such as BlazeEdit (195M parameters,
   about 0.3 s on a Pixel 10, May 2026) were not available as usable weights when checked; an API (for example Pixelcut, the user's own key, paid per image) is the other way. Check licences of the weights before using any.
 - Keep it optional and downloaded on demand like the LaMa model, and keep LaMa / the fast method as the offline fallback.
+
+## Country code is centred (not compiled)
+- `fields.country` in all templates is `align: center` on the visual middle of the flag block (standard/modern centre x=1267, beta 1212.5).
+  The optical-bearing fix described in "Country code placement" above is NOT in this code base (no glyph_bearings.dart).
+- USSR = code `SU` in `IsoCountries` with `assets/flags/su.png`.
+- `FieldText` with a `baseline` shrinks text that is wider than its field; the custom tyre name has no length limit.
