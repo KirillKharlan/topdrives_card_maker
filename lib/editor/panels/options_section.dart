@@ -60,7 +60,7 @@ class OptionsSection extends StatelessWidget {
     BuildContext context, {
     required String title,
     required String hint,
-    required int maxLength,
+    int? maxLength,
     String? helper,
     TextCapitalization capitalization = TextCapitalization.none,
   }) async {
@@ -105,7 +105,6 @@ class OptionsSection extends StatelessWidget {
       context,
       title: 'Custom tyres',
       hint: 'e.g. Rally',
-      maxLength: 14,
       helper: 'Shown in capitals before the word \"Tyres\" of the frame.',
       capitalization: TextCapitalization.words,
     );

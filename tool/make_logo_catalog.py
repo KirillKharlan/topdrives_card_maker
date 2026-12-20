@@ -66,7 +66,10 @@ def main():
                         'versions': [{'file': slug + '.png', 'from': None, 'to': None, 'note': ''}]}
     added = 0
     if a.history:
-        for fn in sorted(os.listdir(a.history)):
+        # pictures may lie in the folder itself or in subfolders (one per brand)
+        found = sorted(os.path.join(d, n) for d, _, names in os.walk(a.history) for n in names)
+        for path in found:
+            fn = os.path.basename(path)
             stem, ext = os.path.splitext(fn)
             if ext.lower() not in ('.png', '.jpg', '.jpeg', '.webp'): continue
             m = HISTORY_RE.match(stem.lower())
@@ -76,7 +79,11 @@ def main():
             if slug not in brands:
                 brands[slug] = {'slug': slug, 'name': slug.replace('-', ' ').title(), 'country': '', 'founded': None, 'versions': []}
             name = f"{slug}__{f or ''}-{t or ''}" + (f"_{re.sub(r'[^a-z0-9]+', '-', m['note'])}" if m['note'] else '') + '.png'
-            save_png(Image.open(os.path.join(a.history, fn)), os.path.join(a.out, name))
+            try:
+                save_png(Image.open(path), os.path.join(a.out, name))
+            except Exception as e:  # a half-downloaded file
+                print('BROKEN, skipped:', path, '-', e)
+                continue
             brands[slug]['versions'].append({'file': name, 'from': f, 'to': t, 'note': (m['note'] or '').replace('-', ' ').replace('_', ' ')})
             added += 1
     out = []
