@@ -44,58 +44,62 @@ class CardComposition extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final card = Size(template.width, template.height);
-    final cutout = project.pop3d && !project.hasVideo && photoFile != null ? cutoutFileFor(photoFile!) : null;
+    final cutout = project.pop3d && !project.hasVideo && photoFile != null
+        ? cutoutFileFor(photoFile!)
+        : null;
     final cover = cutout == null ? null : coverSizeOf(cutout, card);
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
       child: RepaintBoundary(
-      key: fullKey,
-      child: SizedBox(
-        width: template.width,
-        child: ColoredBox(
-          color: template.extras.backdrop,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (project.tags.isNotEmpty) TagStrip(project: project, template: template),
-              if (cover != null && project.tags.isEmpty) const SizedBox(height: PopLayer.overflow),
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
+        key: fullKey,
+        child: SizedBox(
+          width: template.width,
+          child: ColoredBox(
+            color: template.extras.backdrop,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (project.tags.isNotEmpty)
+                  TagStrip(project: project, template: template),
+                if (cover != null && project.tags.isEmpty)
+                  const SizedBox(height: PopLayer.overflow),
                 RepaintBoundary(
-                key: cardKey,
-                child: CardView(
-                  project: project,
-                  template: template,
-                  photoFile: photoFile,
-                  logoFile: logoFile,
-                  fillFile: fillFile,
-                  videoLayer: videoLayer,
-                  photoMaxWidth: photoMaxWidth,
-                  liveVideo: liveVideo,
-                ),
-              ),
-                  if (cover != null)
-                    Positioned(
-                      left: 0,
-                      top: -PopLayer.overflow,
-                      width: card.width,
-                      height: PopLayer.overflow + card.height,
-                      child: PopLayer(
-                        file: cutout!,
-                        transform: project.photoTransform,
-                        card: card,
-                        
-                        
+                  key: cardKey,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      CardView(
+                        project: project,
+                        template: template,
+                        photoFile: photoFile,
+                        logoFile: logoFile,
+                        fillFile: fillFile,
+                        videoLayer: videoLayer,
+                        photoMaxWidth: photoMaxWidth,
+                        liveVideo: liveVideo,
                       ),
-                    ),
-                ],
-              ),
-              if (project.prize) PrizeStrip(project: project, template: template),
-            ],
+                      if (cover != null)
+                        Positioned(
+                          left: 0,
+                          top: -PopLayer.overflow,
+                          width: card.width,
+                          height: PopLayer.overflow + card.height,
+                          child: PopLayer(
+                            file: cutout!,
+                            transform: project.photoTransform,
+                            card: card,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                if (project.prize)
+                  PrizeStrip(project: project, template: template),
+              ],
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 }
