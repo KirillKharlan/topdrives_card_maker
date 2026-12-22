@@ -86,7 +86,7 @@ class CardComposition extends StatelessWidget {
                         transform: project.photoTransform,
                         card: card,
                         
-                        coverSize: cover,
+                        
                       ),
                     ),
                 ],
