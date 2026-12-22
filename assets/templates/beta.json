@@ -98,7 +98,7 @@
   },
   "fields": {
     "year": { "x": 1011, "y": 6, "w": 130, "h": 80, "size": 70, "align": "center", "baseline": 72 },
-    "country": { "x": 1153, "y": 6, "w": 131, "h": 80, "size": 72, "align": "center", "baseline": 72 },
+    "country": { "x": 1147, "y": 6, "w": 131, "h": 80, "size": 72, "align": "center", "baseline": 72 },
     "topSpeed": { "x": 1024, "y": 99, "w": 243, "h": 120, "size": 92, "align": "center", "baseline": 193 },
     "accel": { "x": 1024, "y": 269, "w": 243, "h": 120, "size": 92, "align": "center", "baseline": 363 },
     "weight": { "x": 1024, "y": 439, "w": 243, "h": 120, "size": 92, "align": "center", "baseline": 533 },

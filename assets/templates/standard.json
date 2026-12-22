@@ -98,12 +98,12 @@
       "align": "right"
     },
     "country": {
-      "x": 1176,
+      "x": 1205,
       "y": 9,
       "w": 124,
       "h": 76,
       "size": 74,
-      "align": "right"
+      "align": "center"
     },
     "topSpeed": {
       "x": 1090,

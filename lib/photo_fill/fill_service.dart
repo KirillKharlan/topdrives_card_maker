@@ -87,8 +87,9 @@ class FillService {
     }
   }
 
-  /// The same job as [generate], with the LaMa model: it works on a 512 px copy of the card
-  /// (the card is mirrored into a square), the photo itself stays pixel for pixel.
+  /// The same job as [generate], with the LaMa model: a first pass on a 512 px copy of the whole card
+  /// (the card is mirrored into a square), then a detail pass on 512 px windows of the card at up to
+  /// [lamaDetailLongSide] px along its long side. The photo itself stays pixel for pixel.
   static Future<FillOutcome> _generateLama({
     required File photo,
     required PhotoTransform transform,
@@ -112,6 +113,18 @@ class FillService {
         );
       }
       final fullRgba = await _renderPlaced(image, transform, cardWidth, cardHeight, fullW, fullH);
+      // The detail pass is only worth it when the card is clearly bigger than the model's window.
+      var detailW = 0, detailH = 0;
+      Uint8List? detailRgba;
+      final longSide = math.max(cardWidth, cardHeight);
+      if (longSide > lamaSize * 1.25) {
+        final detailScale = math.min(1.0, lamaDetailLongSide / longSide);
+        detailW = math.max(1, (cardWidth * detailScale).round());
+        detailH = math.max(1, (cardHeight * detailScale).round());
+        detailRgba = (detailW == fullW && detailH == fullH)
+            ? fullRgba
+            : await _renderPlaced(image, transform, cardWidth, cardHeight, detailW, detailH);
+      }
       final job = LamaJob(
         modelPath: modelPath,
         workWidth: workW,
@@ -120,6 +133,9 @@ class FillService {
         fullWidth: fullW,
         fullHeight: fullH,
         fullRgba: fullRgba,
+        detailWidth: detailW,
+        detailHeight: detailH,
+        detailRgba: detailRgba,
       );
       final rgba = await Isolate.run(() => runLamaFill(job));
       return FillOutcome(png: await _encodePng(rgba, fullW, fullH));

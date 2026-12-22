@@ -383,3 +383,18 @@ claude/claude.md                 this file
 - Options researched: on-device Stable Diffusion needs 1-4 GB of model files and 5-15 s on a Snapdragon NPU (Qualcomm/MNN/QNN demos) or 20-60 s on ordinary phones; research models such as BlazeEdit (195M parameters,
   about 0.3 s on a Pixel 10, May 2026) were not available as usable weights when checked; an API (for example Pixelcut, the user's own key, paid per image) is the other way. Check licences of the weights before using any.
 - Keep it optional and downloaded on demand like the LaMa model, and keep LaMa / the fast method as the offline fallback.
+
+## Country code is centred (not compiled)
+- `fields.country` in all templates is `align: center` on the visual middle of the flag block (standard/modern centre x=1267, beta 1212.5).
+  The optical-bearing fix described in "Country code placement" above is NOT in this code base (no glyph_bearings.dart).
+- USSR = code `SU` in `IsoCountries` with `assets/flags/su.png`.
+- `FieldText` with a `baseline` shrinks text that is wider than its field; the custom tyre name has no length limit.
+
+## LaMa fill: detail pass (not compiled in the app; the maths was checked in Dart and Python)
+- Pass 1 as before (whole card squeezed into 512 x 512). Pass 2 (`lamaDetailLongSide` = 1024, band `lamaBandPx` = 160 px, at most `lamaMaxWindows` = 6 windows):
+  the model runs on 512 x 512 windows of the card at nearly its own size, only for the empty pixels within the band next to the photo;
+  further out the pass-1 result is the known input. Windows are chosen greedily (`lamaPickWindows`), blended with a weight that falls off at the window edge.
+- `lamaSeamFix` pulls the colour of the fill at the seam to the photo (fades over 28 px). Then `lamaCompose` as before.
+- If pass 2 throws, pass 1 is used. Cards with a long side <= 640 px skip pass 2 (`FillService._generateLama`).
+- Tried and dropped: matching the photo's grain by adding noise (looked worse).
+- Cost: about one model run per window (4 windows for a card with the photo in the middle and empty sides), plus the first run.
