@@ -7,6 +7,8 @@ import 'dart:ui' show Size;
 import 'package:flutter/services.dart';
 import 'package:onnxruntime_v2/onnxruntime_v2.dart';
 
+import 'isnet_model.dart';
+
 /// The car cut out of the photo with U2-Net (small), for the "3D" effect.
 File cutoutFileFor(File photo) => File('${photo.path}.pop.png');
 
@@ -33,8 +35,12 @@ Future<void> makeCutout(File photo) async {
   image.dispose();
   codec.dispose();
   final rgba = data!.buffer.asUint8List();
-  final model = (await rootBundle.load('assets/models/u2netp.onnx')).buffer.asUint8List();
-  final cut = await Isolate.run(() => _cut(model, rgba, w, h));
+  // IS-Net when it has been downloaded, else the small model inside the app.
+  final better = (await IsnetModel.fileIfReady())?.path;
+  final small = better != null
+      ? null
+      : (await rootBundle.load('assets/models/u2netp.onnx')).buffer.asUint8List();
+  final cut = await Isolate.run(() => _cut(better, small, rgba, w, h));
   final buffer = await ui.ImmutableBuffer.fromUint8List(cut);
   final desc = ui.ImageDescriptor.raw(buffer, width: w, height: h, pixelFormat: ui.PixelFormat.rgba8888);
   final outCodec = await desc.instantiateCodec();
@@ -48,30 +54,34 @@ Future<void> makeCutout(File photo) async {
 }
 
 /// Returns premultiplied RGBA: the photo with everything but the car transparent.
-Uint8List _cut(Uint8List model, Uint8List rgba, int w, int h) {
-  const mean = [0.485, 0.456, 0.406], dev = [0.229, 0.224, 0.225];
-  final input = Float32List(3 * _size * _size);
-  for (var y = 0; y < _size; y++) {
-    for (var x = 0; x < _size; x++) {
-      final p = ((y * h ~/ _size) * w + x * w ~/ _size) * 4;
+Uint8List _cut(String? better, Uint8List? small, Uint8List rgba, int w, int h) {
+  final size = better != null ? 1024 : _size;
+  final mean = better != null ? const [0.5, 0.5, 0.5] : const [0.485, 0.456, 0.406];
+  final dev = better != null ? const [1.0, 1.0, 1.0] : const [0.229, 0.224, 0.225];
+  final input = Float32List(3 * size * size);
+  for (var y = 0; y < size; y++) {
+    for (var x = 0; x < size; x++) {
+      final p = ((y * h ~/ size) * w + x * w ~/ size) * 4;
       for (var c = 0; c < 3; c++) {
-        input[c * _size * _size + y * _size + x] = (rgba[p + c] / 255 - mean[c]) / dev[c];
+        input[c * size * size + y * size + x] = (rgba[p + c] / 255 - mean[c]) / dev[c];
       }
     }
   }
   OrtEnv.instance.init();
   final options = OrtSessionOptions();
-  final session = OrtSession.fromBuffer(model, options);
+  final session = better != null
+      ? OrtSession.fromFile(File(better), options)
+      : OrtSession.fromBuffer(small!, options);
   final run = OrtRunOptions();
-  final tensor = OrtValueTensor.createTensorWithDataList(input, [1, 3, _size, _size]);
+  final tensor = OrtValueTensor.createTensorWithDataList(input, [1, 3, size, size]);
   final outputs = session.run(run, {session.inputNames.first: tensor});
   final rows = ((outputs.first!.value as List)[0] as List)[0] as List;
-  final mask = Float32List(_size * _size);
+  final mask = Float32List(size * size);
   var lo = double.infinity, hi = -double.infinity;
-  for (var y = 0; y < _size; y++) {
-    for (var x = 0; x < _size; x++) {
+  for (var y = 0; y < size; y++) {
+    for (var x = 0; x < size; x++) {
       final v = ((rows[y] as List)[x] as num).toDouble();
-      mask[y * _size + x] = v;
+      mask[y * size + x] = v;
       if (v < lo) lo = v;
       if (v > hi) hi = v;
     }
@@ -87,15 +97,15 @@ Uint8List _cut(Uint8List model, Uint8List rgba, int w, int h) {
   final out = Uint8List(rgba.length);
   final range = hi - lo < 1e-6 ? 1.0 : hi - lo;
   for (var y = 0; y < h; y++) {
-    final fy = (y * (_size - 1) / (h > 1 ? h - 1 : 1));
-    final y0 = fy.floor(), y1 = y0 + 1 < _size ? y0 + 1 : y0;
+    final fy = (y * (size - 1) / (h > 1 ? h - 1 : 1));
+    final y0 = fy.floor(), y1 = y0 + 1 < size ? y0 + 1 : y0;
     final ty = fy - y0;
     for (var x = 0; x < w; x++) {
-      final fx = (x * (_size - 1) / (w > 1 ? w - 1 : 1));
-      final x0 = fx.floor(), x1 = x0 + 1 < _size ? x0 + 1 : x0;
+      final fx = (x * (size - 1) / (w > 1 ? w - 1 : 1));
+      final x0 = fx.floor(), x1 = x0 + 1 < size ? x0 + 1 : x0;
       final tx = fx - x0;
-      final top = mask[y0 * _size + x0] * (1 - tx) + mask[y0 * _size + x1] * tx;
-      final bottom = mask[y1 * _size + x0] * (1 - tx) + mask[y1 * _size + x1] * tx;
+      final top = mask[y0 * size + x0] * (1 - tx) + mask[y0 * size + x1] * tx;
+      final bottom = mask[y1 * size + x0] * (1 - tx) + mask[y1 * size + x1] * tx;
       final m = (top * (1 - ty) + bottom * ty - lo) / range;
       final a = ((m - 0.3) / 0.4).clamp(0.0, 1.0);
       final p = (y * w + x) * 4;

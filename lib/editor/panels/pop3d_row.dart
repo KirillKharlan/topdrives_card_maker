@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../photo_fill/cutout.dart';
+import '../../photo_fill/isnet_model.dart';
 import '../editor_controller.dart';
 
 class Pop3dRow extends StatefulWidget {
@@ -14,6 +15,34 @@ class Pop3dRow extends StatefulWidget {
 
 class _Pop3dRowState extends State<Pop3dRow> {
   bool _busy = false;
+  bool _better = false;
+  double? _progress;
+
+  @override
+  void initState() {
+    super.initState();
+    IsnetModel.fileIfReady().then((file) {
+      if (mounted) setState(() => _better = file != null);
+    });
+  }
+
+  Future<void> _download() async {
+    setState(() => _progress = 0);
+    try {
+      await IsnetModel.download((f) {
+        if (mounted) setState(() => _progress = f);
+      });
+      if (!mounted) return;
+      setState(() => _better = true);
+      await _set(true);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Download failed: $e')));
+      }
+    } finally {
+      if (mounted) setState(() => _progress = null);
+    }
+  }
 
   Future<void> _set(bool on) async {
     final c = widget.controller;
@@ -48,13 +77,22 @@ class _Pop3dRowState extends State<Pop3dRow> {
       value: on,
       onChanged: _busy || photo == null || c.project.hasVideo ? null : _set,
     );
-    if (!on) return toggle;
+    final Widget model = _better
+        ? const Text('Cut-out model: IS-Net')
+        : _progress != null
+            ? LinearProgressIndicator(value: _progress)
+            : TextButton(
+                onPressed: _busy || photo == null ? null : _download,
+                child: const Text('Download the better model (170 MB)'),
+              );
+    if (!on) return Column(children: [toggle, model]);
     // What the network cut out, on magenta: shows at once whether the mask is good.
     final cut = cutoutFileFor(photo);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         toggle,
+        model,
         ColoredBox(
           color: const Color(0xFFFF00FF),
           child: Image.file(cut, height: 160, errorBuilder: (_, e, __) => Text('Cut-out error: $e')),
