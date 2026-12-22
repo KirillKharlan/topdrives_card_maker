@@ -21,7 +21,10 @@ class _Pop3dRowState extends State<Pop3dRow> {
     if (photo == null) return;
     setState(() => _busy = true);
     try {
-      if (on && !await cutoutFileFor(photo).exists()) await makeCutout(photo);
+      if (on) {
+        await makeCutout(photo);
+        await FileImage(cutoutFileFor(photo)).evict();
+      }
       c.update((p) => p.pop3d = on);
     } catch (e) {
       if (mounted) {
@@ -38,12 +41,26 @@ class _Pop3dRowState extends State<Pop3dRow> {
     // A new photo has no cut-out yet, so the switch shows off until it is made.
     final photo = c.photoFile;
     final on = c.project.pop3d && photo != null && cutoutFileFor(photo).existsSync();
-    return SwitchListTile(
+    final toggle = SwitchListTile(
       contentPadding: EdgeInsets.zero,
       title: const Text('3D: car out of the frame'),
       subtitle: _busy ? const LinearProgressIndicator() : const Text('Move or zoom the photo up'),
       value: on,
       onChanged: _busy || photo == null || c.project.hasVideo ? null : _set,
+    );
+    if (!on) return toggle;
+    // What the network cut out, on magenta: shows at once whether the mask is good.
+    final cut = cutoutFileFor(photo);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        toggle,
+        ColoredBox(
+          color: const Color(0xFFFF00FF),
+          child: Image.file(cut, height: 160, errorBuilder: (_, e, __) => Text('Cut-out error: $e')),
+        ),
+        Text('Cut-out: ${cut.lengthSync() ~/ 1024} KB'),
+      ],
     );
   }
 }
