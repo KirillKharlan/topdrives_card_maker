@@ -18,6 +18,7 @@ import '../editor_controller.dart';
 import '../photo_move_mode.dart';
 import 'brand_logo_picker.dart';
 import 'fill_engine_row.dart';
+import 'pop3d_row.dart';
 import 'section_card.dart';
 
 /// Car photo or video (library, gallery, remove, zoom, clip) and brand logo.
@@ -358,6 +359,7 @@ class MediaSection extends StatelessWidget {
               if (p.photoFill == PhotoFill.smart && !p.hasVideo) ...[
                 const SizedBox(height: 4),
                 FillEngineRow(settings: controller.store.settings),
+                Pop3dRow(controller: controller),
                 const SizedBox(height: 4),
                 Row(
                   children: [

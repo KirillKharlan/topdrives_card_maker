@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 
 import '../../data/models/card_project.dart';
 import '../../templates/template_spec.dart';
+import '../../photo_fill/cutout.dart';
 import 'card_view.dart';
+import 'pop_layer.dart';
 import 'prize_strip.dart';
 import 'tag_strip.dart';
 
@@ -41,6 +43,9 @@ class CardComposition extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final card = Size(template.width, template.height);
+    final cutout = project.pop3d && !project.hasVideo && photoFile != null ? cutoutFileFor(photoFile!) : null;
+    final cover = cutout == null ? null : coverSizeOf(cutout, card);
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaler: TextScaler.noScaling),
       child: RepaintBoundary(
@@ -53,7 +58,11 @@ class CardComposition extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (project.tags.isNotEmpty) TagStrip(project: project, template: template),
-              RepaintBoundary(
+              if (cover != null && project.tags.isEmpty) const SizedBox(height: PopLayer.overflow),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                RepaintBoundary(
                 key: cardKey,
                 child: CardView(
                   project: project,
@@ -65,6 +74,22 @@ class CardComposition extends StatelessWidget {
                   photoMaxWidth: photoMaxWidth,
                   liveVideo: liveVideo,
                 ),
+              ),
+                  if (cover != null)
+                    Positioned(
+                      left: 0,
+                      top: -PopLayer.overflow,
+                      width: card.width,
+                      height: PopLayer.overflow + template.logo.h,
+                      child: PopLayer(
+                        file: cutout!,
+                        transform: project.photoTransform,
+                        card: card,
+                        header: template.logo.h.toDouble(),
+                        coverSize: cover,
+                      ),
+                    ),
+                ],
               ),
               if (project.prize) PrizeStrip(project: project, template: template),
             ],

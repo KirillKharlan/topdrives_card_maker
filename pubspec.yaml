@@ -30,6 +30,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - assets/models/u2netp.onnx
     - assets/brand_logos/
     - assets/templates/
     - assets/frames/

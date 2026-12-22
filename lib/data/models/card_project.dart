@@ -45,6 +45,7 @@ class CardProject {
     this.carClass = '', // empty: nothing chosen yet, the card is drawn without the class badge
     this.rq = '',
     this.prize = false,
+    this.pop3d = false,
     this.favorite = false,
     CarPhysics? physics,
     ShowrumData? showrum,
@@ -137,6 +138,7 @@ class CardProject {
   /// What the ShowRUm export needs besides the card and its physics (body style, braking time, ...).
   ShowrumData showrum;
   bool prize;
+  bool pop3d;
   String prizeText;
   /// Tags shown above the card, left to right (ready-made or custom).
   List<CardTag> tags;
@@ -199,6 +201,7 @@ class CardProject {
         if (physics.isNotEmpty) 'physics': physics.toJson(),
         if (showrum.isNotEmpty) 'showrum': showrum.toJson(),
         'prize': prize,
+        'pop3d': pop3d,
         'prizeText': prizeText,
         'tags': tags.map((t) => t.toJson()).toList(),
         'updatedAt': updatedAt.toIso8601String(),
@@ -260,6 +263,7 @@ class CardProject {
       physics: CarPhysics.fromJson(j['physics'] as Map<String, dynamic>?),
       showrum: ShowrumData.fromJson(j['showrum'] as Map<String, dynamic>?),
       prize: (j['prize'] as bool?) ?? false,
+      pop3d: (j['pop3d'] as bool?) ?? false,
       prizeText: s('prizeText', defaultPrizeText),
       tags: tags,
       updatedAt: DateTime.tryParse(j['updatedAt'] as String? ?? ''),
