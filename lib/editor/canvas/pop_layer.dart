@@ -57,7 +57,6 @@ class PopLayer extends StatelessWidget {
               image: FileImage(file),
               gaplessPlayback: true,
               filterQuality: FilterQuality.high,
-              frameBuilder: (_, child, __, ___) => child,
               errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               // A tight box of the card with BoxFit.cover would cut the car off.
               width: coverSize?.width,

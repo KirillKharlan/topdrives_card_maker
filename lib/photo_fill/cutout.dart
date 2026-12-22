@@ -26,7 +26,7 @@ Size? coverSizeOf(File cutout, Size card) {
 }
 
 Future<void> makeCutout(File photo) async {
-  final codec = await ui.instantiateImageCodec(await photo.readAsBytes());
+  final codec = await ui.instantiateImageCodec(await photo.readAsBytes(), targetWidth: 2048, allowUpscaling: false);
   final image = (await codec.getNextFrame()).image;
   final w = image.width, h = image.height;
   final data = await image.toByteData(format: ui.ImageByteFormat.rawStraightRgba);
