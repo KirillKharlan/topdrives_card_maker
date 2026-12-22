@@ -80,12 +80,12 @@ class CardComposition extends StatelessWidget {
                       left: 0,
                       top: -PopLayer.overflow,
                       width: card.width,
-                      height: PopLayer.overflow + template.logo.h,
+                      height: PopLayer.overflow + card.height,
                       child: PopLayer(
                         file: cutout!,
                         transform: project.photoTransform,
                         card: card,
-                        header: template.logo.h.toDouble(),
+                        
                         coverSize: cover,
                       ),
                     ),

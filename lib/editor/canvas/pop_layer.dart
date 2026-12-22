@@ -5,25 +5,23 @@ import 'package:flutter/material.dart';
 
 import '../../data/models/photo_transform.dart';
 
-/// The cut-out car drawn again over the card's header and above the card.
+/// The cut-out car drawn again over the whole card (all but the class / RQ plate) and above it.
 class PopLayer extends StatelessWidget {
-  const PopLayer({super.key, required this.file, required this.transform, required this.card, required this.header, required this.coverSize});
+  const PopLayer({super.key, required this.file, required this.transform, required this.card, required this.coverSize});
 
   static const overflow = 160.0;
-  static const _right = 1062 / 1338; // the year / country box stays on top
 
   final File file;
   final PhotoTransform transform;
   final Size card;
-  final double header;
 
   /// The photo's size when it just covers the card.
   final Size? coverSize;
 
   @override
   Widget build(BuildContext context) => IgnorePointer(
-        child: ClipRect(
-          clipper: _Area(card.width * _right, overflow + header),
+        child: ClipPath(
+          clipper: const _AroundPlate(),
           child: Transform.translate(
             offset: const Offset(0, overflow),
             child: Align(
@@ -70,14 +68,26 @@ class PopLayer extends StatelessWidget {
   }
 }
 
-class _Area extends CustomClipper<Rect> {
-  const _Area(this.width, this.height);
-  final double width;
-  final double height;
+/// Everything on the card and above it except the class / RQ plate (bottom left),
+/// in the card units of the standard template.
+class _AroundPlate extends CustomClipper<Path> {
+  const _AroundPlate();
 
   @override
-  Rect getClip(Size size) => Rect.fromLTWH(0, 0, width, height);
+  Path getClip(Size size) {
+    const top = PopLayer.overflow;
+    final card = Path()
+      ..addRRect(RRect.fromRectAndCorners(Offset.zero & size,
+          bottomLeft: const Radius.circular(30), bottomRight: const Radius.circular(30)));
+    final plate = Path()
+      ..moveTo(0, top + 446)
+      ..lineTo(141, top + 471)
+      ..lineTo(141, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    return Path.combine(PathOperation.difference, card, plate);
+  }
 
   @override
-  bool shouldReclip(_Area old) => old.width != width || old.height != height;
+  bool shouldReclip(_AroundPlate old) => false;
 }
