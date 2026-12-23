@@ -4,7 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// IS-Net (general use, from the rembg releases): the better cut-out model.
-/// Too big for the APK, so it is downloaded once, like LaMa.
+/// Too big to put in the APK, so it is downloaded once, like LaMa.
 class IsnetModel {
   static const sizeBytes = 178648008;
   static const _sha256 = '60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a';
