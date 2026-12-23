@@ -21,6 +21,7 @@ class FieldsPanel extends StatelessWidget {
     return ListenableBuilder(
       listenable: Listenable.merge([controller, controller.store.settings]),
       builder: (context, _) => ListView(
+        key: const PageStorageKey('editor-fields'),
         padding: const EdgeInsets.only(bottom: 24),
         children: [
           MediaSection(controller: controller),

@@ -37,6 +37,14 @@ class _EditorScreenState extends State<EditorScreen> {
           builder: (_, __) => Text(_c.project.name, overflow: TextOverflow.ellipsis),
         ),
         actions: [
+          ListenableBuilder(
+            listenable: _c,
+            builder: (_, __) => IconButton(
+              icon: const Icon(Icons.undo),
+              tooltip: 'Undo',
+              onPressed: _c.canUndo ? _c.undo : null,
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.ios_share),
             tooltip: 'Export',
@@ -54,7 +62,15 @@ class _EditorScreenState extends State<EditorScreen> {
             ),
           ),
           const Divider(height: 1),
-          Expanded(child: FieldsPanel(controller: _c)),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: _c,
+              builder: (_, __) => KeyedSubtree(
+                key: ValueKey(_c.undoCount),
+                child: FieldsPanel(controller: _c),
+              ),
+            ),
+          ),
         ],
       ),
     );

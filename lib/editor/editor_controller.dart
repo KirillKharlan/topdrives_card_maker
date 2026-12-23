@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -94,8 +95,47 @@ class EditorController extends ChangeNotifier {
   /// Notifies everything that listens (the form too), or with [form] false only the card preview.
   final PreviewTick previewTick = PreviewTick();
 
+  // ---- undo ----
+  static const _undoSteps = 5;
+  final _history = <String>[];
+  DateTime _lastChange = DateTime(0);
+  bool _inGesture = false;
+
+  /// Grows with every undo, so the form is built again from the restored card.
+  int undoCount = 0;
+
+  bool get canUndo => _history.isNotEmpty;
+
+  void undo() {
+    if (_history.isEmpty) return;
+    final json = jsonDecode(_history.removeLast()) as Map<String, dynamic>;
+    project.restore(CardProject.fromJson(json));
+    undoCount++;
+    _lastChange = DateTime(0);
+    _changed(true);
+  }
+
   void update(void Function(CardProject p) change, {bool form = true}) {
+    // Changes close together (a slider, typing, one gesture) are one step.
+    final now = DateTime.now();
+    final newStep = !_inGesture && now.difference(_lastChange).inMilliseconds > 800;
+    final before = newStep ? jsonEncode(project.toJson()) : null;
+    final videoId = project.videoId;
+    final poster = project.videoPosterMs;
+    final hadHistory = canUndo;
+    _lastChange = now;
     change(project);
+    if (project.videoId != videoId || project.videoPosterMs != poster) {
+      _history.clear(); // the old video files are deleted, there is nothing to go back to
+    } else if (before != null && jsonEncode(project.toJson()) != before) {
+      _history.add(before);
+      if (_history.length > _undoSteps) _history.removeAt(0);
+    }
+    // The undo button appears or goes even when only the preview is repainted.
+    _changed(form || hadHistory != canUndo);
+  }
+
+  void _changed(bool form) {
     project.updatedAt = DateTime.now();
     if (form) {
       notifyListeners();
@@ -308,6 +348,7 @@ class EditorController extends ChangeNotifier {
   }
 
   void gestureStart() {
+    _lastChange = DateTime(0); // every new touch is a step of its own
     _gestureStartScale = project.photoTransform.scale;
     _gestureStartRotation = project.photoTransform.rotation;
     _dragTotal = Offset.zero;
@@ -340,6 +381,7 @@ class EditorController extends ChangeNotifier {
   void gestureUpdate(double scaleFactor, double rotation, Offset delta, double displayScale) {
     if (!project.hasMedia) return;
     final move = _allowedMovement(delta);
+    if (move == Offset.zero && scaleFactor == 1 && rotation == 0) return;
     update((p) {
       final t = p.photoTransform;
       p.photoTransform = PhotoTransform(
@@ -349,10 +391,14 @@ class EditorController extends ChangeNotifier {
         rotation: _gestureStartRotation + rotation,
       ).clamped();
     }, form: false);
+    _inGesture = true;
   }
 
   /// The finger is lifted: now the sliders of the form catch up with the framing.
-  void gestureEnd() => notifyListeners();
+  void gestureEnd() {
+    _inGesture = false;
+    notifyListeners();
+  }
 
   Future<void> flush() async {
     _saveTimer?.cancel();

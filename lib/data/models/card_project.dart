@@ -161,6 +161,51 @@ class CardProject {
 
   String get accelDisplay => accelIsNotApplicable ? 'N/A' : accel;
 
+  /// Takes every editable value from [o] (undo in the editor).
+  void restore(CardProject o) {
+    name = o.name;
+    templateId = o.templateId;
+    photoId = o.photoId;
+    photoTransform = o.photoTransform;
+    photoFill = o.photoFill;
+    videoId = o.videoId;
+    videoStartMs = o.videoStartMs;
+    videoLengthMs = o.videoLengthMs;
+    videoDurationMs = o.videoDurationMs;
+    videoPosterMs = o.videoPosterMs;
+    fillFileName = o.fillFileName;
+    fillSignature = o.fillSignature;
+    logoId = o.logoId;
+    logoScale = o.logoScale;
+    logoDx = o.logoDx;
+    logoDy = o.logoDy;
+    brandScale = o.brandScale;
+    modelScale = o.modelScale;
+    yearScale = o.yearScale;
+    tagScale = o.tagScale;
+    cardStyle = o.cardStyle;
+    showFlag = o.showFlag;
+    brand = o.brand;
+    model = o.model;
+    year = o.year;
+    country = o.country;
+    topSpeed = o.topSpeed;
+    accel = o.accel;
+    handling = o.handling;
+    weight = o.weight;
+    drive = o.drive;
+    tyre = o.tyre;
+    carClass = o.carClass;
+    rq = o.rq;
+    favorite = o.favorite;
+    physics = o.physics;
+    showrum = o.showrum;
+    prize = o.prize;
+    pop3d = o.pop3d;
+    prizeText = o.prizeText;
+    tags = o.tags;
+  }
+
   Map<String, dynamic> toJson() => {
         'id': id,
         'name': name,
