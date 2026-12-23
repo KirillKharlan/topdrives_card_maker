@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../photo_fill/cutout.dart';
 import '../../photo_fill/isnet_model.dart';
 import '../editor_controller.dart';
+import 'cutout_editor.dart';
 
 class Pop3dRow extends StatefulWidget {
   const Pop3dRow({super.key, required this.controller});
@@ -34,7 +35,7 @@ class _Pop3dRowState extends State<Pop3dRow> {
       });
       if (!mounted) return;
       setState(() => _better = true);
-      await _set(true);
+      await _set(true, redo: true);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Download failed: $e')));
@@ -44,13 +45,13 @@ class _Pop3dRowState extends State<Pop3dRow> {
     }
   }
 
-  Future<void> _set(bool on) async {
+  Future<void> _set(bool on, {bool redo = false}) async {
     final c = widget.controller;
     final photo = c.photoFile;
     if (photo == null) return;
     setState(() => _busy = true);
     try {
-      if (on) {
+      if (on && (redo || !cutoutFileFor(photo).existsSync())) {
         await makeCutout(photo);
         await FileImage(cutoutFileFor(photo)).evict();
       }
@@ -95,9 +96,30 @@ class _Pop3dRowState extends State<Pop3dRow> {
         model,
         ColoredBox(
           color: const Color(0xFFFF00FF),
-          child: Image.file(cut, height: 160, errorBuilder: (_, e, __) => Text('Cut-out error: $e')),
+          child: Image.file(cut, key: ValueKey(cut.lastModifiedSync()), height: 160, errorBuilder: (_, e, __) => Text('Cut-out error: $e')),
         ),
-        Text('Cut-out: ${cut.lengthSync() ~/ 1024} KB'),
+        Wrap(
+          spacing: 8,
+          children: [
+            FilledButton.icon(
+              icon: const Icon(Icons.brush),
+              label: const Text('Fix the cut-out'),
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      await Navigator.push(context,
+                          MaterialPageRoute<void>(builder: (_) => CutoutEditor(photo: photo)));
+                      if (!mounted) return;
+                      setState(() {});
+                      c.update((p) => p.pop3d = true);
+                    },
+            ),
+            TextButton(
+              onPressed: _busy ? null : () => _set(true, redo: true),
+              child: const Text('Redo (drops your edits)'),
+            ),
+          ],
+        ),
       ],
     );
   }

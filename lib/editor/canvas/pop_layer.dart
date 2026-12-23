@@ -34,7 +34,7 @@ class _PopLayerState extends State<PopLayer> {
 
   void _resolve() {
     final next = FileImage(widget.file).resolve(createLocalImageConfiguration(context));
-    if (next.key == _stream?.key) return;
+    if (next.completer == _stream?.completer) return;
     _stream?.removeListener(_listener);
     _stream = next..addListener(_listener);
   }
