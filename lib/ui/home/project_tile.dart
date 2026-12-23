@@ -7,6 +7,7 @@ import '../../editor/editor_screen.dart';
 import '../../templates/template_spec.dart';
 import '../albums/add_to_album_sheet.dart';
 import '../common/dialogs.dart';
+import '../../editor/canvas/pop_card.dart';
 
 class ProjectTile extends StatelessWidget {
   const ProjectTile({
@@ -172,7 +173,7 @@ class ProjectTile extends StatelessWidget {
                 padding: const EdgeInsets.all(8),
                 child: FittedBox(
                   child: IgnorePointer(
-                    child: CardView(
+                    child: popCard(CardView(
                       project: project,
                       template: template,
                       photoFile: store.photoFileFor(project),
@@ -180,7 +181,7 @@ class ProjectTile extends StatelessWidget {
                       photoMaxWidth: 700,
                       lite: true,
                       fillFile: store.smartFillFor(project),
-                    ),
+                    ), project, store.photoFileFor(project), template.width, template.height),
                   ),
                 ),
               ),

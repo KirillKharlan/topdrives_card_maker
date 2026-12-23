@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../data/models/card_project.dart';
 import '../../data/repositories/app_store.dart';
 import '../../editor/canvas/card_view.dart';
+import '../../editor/canvas/pop_card.dart';
 
 /// A small picture of a card (the album cover in lists).
 class CardThumb extends StatelessWidget {
@@ -23,7 +24,7 @@ class CardThumb extends StatelessWidget {
         child: FittedBox(
           fit: BoxFit.contain,
           child: IgnorePointer(
-            child: CardView(
+            child: popCard(CardView(
               project: project,
               template: template,
               photoFile: store.photoFileFor(project),
@@ -31,7 +32,7 @@ class CardThumb extends StatelessWidget {
               photoMaxWidth: 300,
               lite: true,
               fillFile: store.smartFillFor(project),
-            ),
+            ), project, store.photoFileFor(project), template.width, template.height),
           ),
         ),
       ),

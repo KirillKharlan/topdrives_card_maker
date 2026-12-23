@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/models/card_project.dart';
 import '../../data/repositories/app_store.dart';
+import '../../photo_fill/cutout.dart';
 import '../canvas/card_composition.dart';
 import 'card_exporter.dart';
 
@@ -34,6 +35,10 @@ class AlbumExporter {
         // Same decode as the card layer uses, so the photo is there in the first frame.
         await precacheImage(ResizeImage(FileImage(photo), width: 2600), context);
       } catch (_) {}
+    }
+    if (project.pop3d && photo != null && context.mounted) {
+      final cutout = cutoutFileFor(photo);
+      if (cutout.existsSync()) await precacheImage(FileImage(cutout), context);
     }
     if (!context.mounted) throw StateError('the screen was closed');
     final entry = OverlayEntry(
