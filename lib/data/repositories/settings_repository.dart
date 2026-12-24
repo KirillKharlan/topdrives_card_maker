@@ -16,6 +16,7 @@ class SettingsRepository extends ChangeNotifier {
   final List<CardTag> _customTags = [];
   double _tyreNameOffset = 0;
   bool _betaMatches = false;
+  bool _sdFill = false;
   String _fillEngine = 'patchmatch';
 
   List<String> get customCountries => List.unmodifiable(_customCountries);
@@ -44,6 +45,16 @@ class SettingsRepository extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Fill the empty areas with Stable Diffusion (menu of the home screen, off by default).
+  bool get sdFill => _sdFill;
+
+  Future<void> setSdFill(bool value) async {
+    if (_sdFill == value) return;
+    _sdFill = value;
+    await _save();
+    notifyListeners();
+  }
+
   Future<void> setBetaMatches(bool value) async {
     if (_betaMatches == value) return;
     _betaMatches = value;
@@ -66,6 +77,7 @@ class SettingsRepository extends ChangeNotifier {
         _tyreNameOffset = offset.toDouble();
         LayoutTweaks.tyreNameOffset.value = _tyreNameOffset;
       }
+      _sdFill = data['sdFill'] == true;
       final beta = data['betaMatches'];
       if (beta is bool) _betaMatches = beta;
       final engine = data['fillEngine'];
@@ -174,6 +186,7 @@ class SettingsRepository extends ChangeNotifier {
         'customTags': _customTags.map((t) => t.toJson()).toList(),
         'tyreNameOffset': _tyreNameOffset,
         'betaMatches': _betaMatches,
+        'sdFill': _sdFill,
         'fillEngine': _fillEngine,
       });
 }
