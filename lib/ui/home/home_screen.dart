@@ -10,7 +10,6 @@ import '../collection/card_collection.dart';
 import '../collection/collection_controller.dart';
 import '../collection/selection_app_bar.dart';
 import '../library/library_screen.dart';
-import 'sd_toggle.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.store});
@@ -105,7 +104,6 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (value == 'backup') showBackupSheet(context);
                         if (value == 'info') showAppInfoDialog(context, store.settings);
                         if (value == 'beta') _toggleBetaMatches();
-                        if (value == 'sd') toggleSdFill(context, store.settings);
                       },
                       itemBuilder: (_) => [
                         if (all.isNotEmpty)
@@ -114,11 +112,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           value: 'beta',
                           checked: store.settings.betaMatchesEnabled,
                           child: const Text('Compare with beta cards'),
-                        ),
-                        CheckedPopupMenuItem(
-                          value: 'sd',
-                          checked: store.settings.sdFill,
-                          child: const Text('Stable Diffusion fill'),
                         ),
                         const PopupMenuItem(value: 'backup', child: Text('Backup and restore')),
                         const PopupMenuItem(value: 'info', child: Text('Version and updates')),

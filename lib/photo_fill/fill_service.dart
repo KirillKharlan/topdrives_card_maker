@@ -12,7 +12,6 @@ import 'lama_fill.dart';
 import 'lama_runner.dart';
 import 'patch_match_fill.dart';
 import 'photo_decoder.dart';
-import 'sd_fill.dart';
 
 /// How the empty areas are built: [patchMatch] copies patches of the photo itself (fast, offline,
 /// no download), [lama] uses the LaMa neural network (needs its model file, see LamaModel).
@@ -44,22 +43,7 @@ class FillService {
     required double cardHeight,
     FillEngine engine = FillEngine.patchMatch,
     String? lamaModelPath,
-    String? sdModelDir,
   }) async {
-    if (sdModelDir != null) {
-      final image = await decodePhoto(photo);
-      try {
-        final w = cardWidth.round(), h = cardHeight.round();
-        final rgba = await _renderPlaced(image, transform, cardWidth, cardHeight, w, h);
-        if (!_hasHole(rgba)) {
-          return const FillOutcome(message: 'The photo already covers the whole card, there is nothing to fill.');
-        }
-        final out = await Isolate.run(() => runSdFill(sdModelDir, rgba, w, h));
-        return FillOutcome(png: await _encodePng(out, w, h));
-      } finally {
-        image.dispose();
-      }
-    }
     if (engine == FillEngine.lama) {
       return _generateLama(
         photo: photo,

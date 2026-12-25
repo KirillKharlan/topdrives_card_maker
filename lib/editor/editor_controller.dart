@@ -15,7 +15,6 @@ import '../photo_fill/lama_model.dart';
 import '../templates/template_spec.dart';
 import '../video/video_frames.dart';
 import 'photo_move_mode.dart';
-import '../photo_fill/sd_model.dart';
 
 /// State of the card being edited. All changes go through [update], which
 /// repaints the preview and schedules an autosave.
@@ -315,13 +314,7 @@ class EditorController extends ChangeNotifier {
       final signature = project.fillSignatureNow;
       var engine = FillEngine.patchMatch;
       String? modelPath;
-      String? sdDir;
-      if (store.settings.sdFill) {
-        if (!await SdModel.isReady()) {
-          return 'The Stable Diffusion model is missing. Turn it off and on again in the home menu.';
-        }
-        sdDir = (await SdModel.directory()).path;
-      } else if (store.settings.fillEngine == 'lama') {
+      if (store.settings.fillEngine == 'lama') {
         final model = await LamaModel.fileIfReady();
         if (model == null) {
           return 'The LaMa model is not downloaded yet. Press "Download model" or switch to the fast method.';
@@ -336,7 +329,6 @@ class EditorController extends ChangeNotifier {
         cardHeight: template.height,
         engine: engine,
         lamaModelPath: modelPath,
-        sdModelDir: sdDir,
       );
       final png = outcome.png;
       if (png == null) return outcome.message ?? 'Nothing was generated.';
