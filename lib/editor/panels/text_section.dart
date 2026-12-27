@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../editor_controller.dart';
 import 'section_card.dart';
+import 'stat_names.dart';
 
 /// Top speed field (miles per hour on the card) with a button under it: if the number
 /// typed in is in km/h, the button turns it into mph right in the field. Right after a
@@ -149,21 +150,27 @@ class TextSection extends StatelessWidget {
           _field('RQ', p.rq, (v) => c.update((x) => x.rq = v), keyboard: number),
         ]),
         _row([
-          _TopSpeedField(
-            value: p.topSpeed,
-            onChanged: (v) => c.update((x) => x.topSpeed = v),
-          ),
+          if (p.speedLabel.isEmpty)
+            _TopSpeedField(
+              value: p.topSpeed,
+              onChanged: (v) => c.update((x) => x.topSpeed = v),
+            )
+          else
+            _field(p.speedLabel, p.topSpeed, (v) => c.update((x) => x.topSpeed = v)),
           _field(
-            '0-60',
+            p.accelLabel.isEmpty ? '0-60' : p.accelLabel,
             p.accel,
             (v) => c.update((x) => x.accel = v),
-            keyboard: decimal,
+            keyboard: p.accelLabel.isEmpty ? decimal : null,
             helper: p.accelIsNotApplicable ? 'Shown as N/A (top speed is below 60)' : null,
           ),
-          _field(c.template.fieldLabels['handling'] ?? 'Handling', p.handling,
+          _field(
+              p.handlingLabel.isEmpty ? c.template.fieldLabels['handling'] ?? 'Handling' : p.handlingLabel,
+              p.handling,
               (v) => c.update((x) => x.handling = v),
-              keyboard: number),
+              keyboard: p.handlingLabel.isEmpty ? number : null),
         ]),
+        if (c.template.hasField('tyre')) StatNames(controller: c),
         // Only some templates have a place for the weight.
         if (c.template.hasField('weight'))
           _row([

@@ -16,6 +16,23 @@ class SettingsRepository extends ChangeNotifier {
   final List<CardTag> _customTags = [];
   double _tyreNameOffset = 0;
   bool _betaMatches = false;
+  final List<List<String>> _labelSets = [];
+
+  /// Saved stat names: speed, 0-60, handling, bottom line.
+  List<List<String>> get labelSets => List.unmodifiable(_labelSets);
+
+  Future<void> addLabelSet(List<String> set) async {
+    if (set.every((s) => s.isEmpty) || _labelSets.any((e) => e.join('\n') == set.join('\n'))) return;
+    _labelSets.add(set);
+    await _save();
+    notifyListeners();
+  }
+
+  Future<void> removeLabelSet(List<String> set) async {
+    _labelSets.remove(set);
+    await _save();
+    notifyListeners();
+  }
   String _fillEngine = 'patchmatch';
 
   List<String> get customCountries => List.unmodifiable(_customCountries);
@@ -65,6 +82,12 @@ class SettingsRepository extends ChangeNotifier {
       if (offset is num) {
         _tyreNameOffset = offset.toDouble();
         LayoutTweaks.tyreNameOffset.value = _tyreNameOffset;
+      }
+      final sets = data['labelSets'];
+      if (sets is List) {
+        for (final set in sets.whereType<List>()) {
+          if (set.length == 4) _labelSets.add(set.map((e) => '$e').toList());
+        }
       }
       final beta = data['betaMatches'];
       if (beta is bool) _betaMatches = beta;
@@ -174,6 +197,7 @@ class SettingsRepository extends ChangeNotifier {
         'customTags': _customTags.map((t) => t.toJson()).toList(),
         'tyreNameOffset': _tyreNameOffset,
         'betaMatches': _betaMatches,
+        'labelSets': _labelSets,
         'fillEngine': _fillEngine,
       });
 }

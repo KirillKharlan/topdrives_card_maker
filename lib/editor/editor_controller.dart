@@ -106,6 +106,12 @@ class EditorController extends ChangeNotifier {
 
   bool get canUndo => _history.isNotEmpty;
 
+  /// Builds the form again after many fields changed at once.
+  void rebuildForm() {
+    undoCount++;
+    notifyListeners();
+  }
+
   void undo() {
     if (_history.isEmpty) return;
     final json = jsonDecode(_history.removeLast()) as Map<String, dynamic>;

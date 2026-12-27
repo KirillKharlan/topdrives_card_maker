@@ -44,6 +44,10 @@ class CardProject {
     this.rq = '',
     this.prize = false,
     this.pop3d = false,
+    this.speedLabel = '',
+    this.accelLabel = '',
+    this.handlingLabel = '',
+    this.bottomText = '',
     this.favorite = false,
     this.prizeText = defaultPrizeText,
     List<CardTag>? tags,
@@ -127,6 +131,13 @@ class CardProject {
   bool favorite;
   bool prize;
   bool pop3d;
+
+  /// Own stat names and bottom line; empty keeps what is printed on the frame.
+  String speedLabel;
+  String accelLabel;
+  String handlingLabel;
+  String bottomText;
+
   String prizeText;
   /// Tags shown above the card, left to right (ready-made or custom).
   List<CardTag> tags;
@@ -143,6 +154,7 @@ class CardProject {
   }
 
   bool get accelIsNotApplicable {
+    if (speedLabel.isNotEmpty || accelLabel.isNotEmpty) return false; // other stats
     final speed = double.tryParse(topSpeed.trim().replaceAll(',', '.'));
     return speed != null && speed < 60;
   }
@@ -188,6 +200,10 @@ class CardProject {
     favorite = o.favorite;
     prize = o.prize;
     pop3d = o.pop3d;
+    speedLabel = o.speedLabel;
+    accelLabel = o.accelLabel;
+    handlingLabel = o.handlingLabel;
+    bottomText = o.bottomText;
     prizeText = o.prizeText;
     tags = o.tags;
   }
@@ -231,6 +247,10 @@ class CardProject {
         'favorite': favorite,
         'prize': prize,
         'pop3d': pop3d,
+        if (speedLabel.isNotEmpty) 'speedLabel': speedLabel,
+        if (accelLabel.isNotEmpty) 'accelLabel': accelLabel,
+        if (handlingLabel.isNotEmpty) 'handlingLabel': handlingLabel,
+        if (bottomText.isNotEmpty) 'bottomText': bottomText,
         'prizeText': prizeText,
         'tags': tags.map((t) => t.toJson()).toList(),
         'updatedAt': updatedAt.toIso8601String(),
@@ -291,6 +311,10 @@ class CardProject {
       favorite: j['favorite'] as bool? ?? false,
       prize: (j['prize'] as bool?) ?? false,
       pop3d: (j['pop3d'] as bool?) ?? false,
+      speedLabel: (j['speedLabel'] as String?) ?? '',
+      accelLabel: (j['accelLabel'] as String?) ?? '',
+      handlingLabel: (j['handlingLabel'] as String?) ?? '',
+      bottomText: (j['bottomText'] as String?) ?? '',
       prizeText: s('prizeText', defaultPrizeText),
       tags: tags,
       updatedAt: DateTime.tryParse(j['updatedAt'] as String? ?? ''),

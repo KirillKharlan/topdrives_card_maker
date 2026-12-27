@@ -14,6 +14,7 @@ import 'photo_layer.dart';
 import 'flag_badge.dart';
 import 'title_text.dart';
 import '../../data/country_flags.dart';
+import 'frame_image.dart';
 
 /// The card itself, drawn at the template's native size (e.g. 1338x828).
 /// Layers, bottom to top: background, photo, class frame, logo, texts.
@@ -173,14 +174,29 @@ class CardView extends StatelessWidget {
                 child: Stack(
                   children: [
                 Positioned.fill(
-                  child: Image.asset(
-                    frame,
+                  child: FrameImage(
+                    asset: frame,
                     cacheWidth: lite ? 700 : null,
-                    fit: BoxFit.fill,
-                    filterQuality: FilterQuality.high,
-                    gaplessPlayback: true,
+                    patches: [
+                      if (t.hasField('tyre')) ...[
+                        if (project.speedLabel.isNotEmpty) speedPatch,
+                        if (project.accelLabel.isNotEmpty) accelPatch,
+                        if (project.handlingLabel.isNotEmpty) handlingPatch,
+                        if (project.bottomText.isNotEmpty) tyresPatch,
+                      ],
+                    ],
                   ),
                 ),
+                if (t.hasField('tyre'))
+                  for (final (i, name) in [project.speedLabel, project.accelLabel, project.handlingLabel].indexed)
+                    if (name.isNotEmpty)
+                      FieldText(
+                        scale: t.textScale,
+                        rect: FieldRect(
+                            x: 1078, y: 0, w: 237, h: 50, size: 50, align: 'right',
+                            baseline: (t.id == 'modern' ? 256.0 : 252.0) + i * 182.5),
+                        parts: [(name.toUpperCase(), false)],
+                      ),
                 if (logoFile != null) _logo(),
                 if (project.showFlag && CountryFlags.has(project.country))
                   FlagBadge(code: project.country, spec: t.flag),
@@ -213,8 +229,12 @@ class CardView extends StatelessWidget {
                   valueListenable: LayoutTweaks.tyreNameOffset,
                   builder: (context, offset, _) => FieldText(
                     scale: t.textScale,
-                    rect: t.field('tyre').shifted(offset),
-                    parts: [(project.tyre.toUpperCase(), false)],
+                    rect: project.bottomText.isEmpty
+                        ? t.field('tyre').shifted(offset)
+                        : FieldRect(
+                            x: 420, y: 750.5, w: 630, h: 66, size: t.field('tyre').size, align: 'right',
+                            baseline: (t.field('tyre').baseline ?? 800) + offset),
+                    parts: [(project.bottomText.isEmpty ? project.tyre.toUpperCase() : project.bottomText, false)],
                   ),
                 ),
                 FieldText(scale: t.textScale, rect: t.field('rq'), parts: [(project.rq, true)]),
