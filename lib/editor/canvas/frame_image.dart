@@ -6,6 +6,7 @@ typedef FramePatch = ({Rect area, double cleanRow});
 const speedPatch = (area: Rect.fromLTRB(1075, 212, 1332, 262), cleanRow: 268.0);
 const accelPatch = (area: Rect.fromLTRB(1075, 394, 1332, 444), cleanRow: 450.0);
 const handlingPatch = (area: Rect.fromLTRB(1075, 576, 1332, 627), cleanRow: 632.0);
+const drivePatch = (area: Rect.fromLTRB(1075, 757, 1332, 812), cleanRow: 754.0);
 const tyresPatch = (area: Rect.fromLTRB(944, 760, 1058, 818), cleanRow: 752.0);
 
 /// The frame picture with the printed words under [patches] painted over.

@@ -35,7 +35,8 @@ class StatNames extends StatelessWidget {
         field('Instead of TOP SPEED', p.speedLabel, (v) => c.update((x) => x.speedLabel = v)),
         field('Instead of 0-60MPH', p.accelLabel, (v) => c.update((x) => x.accelLabel = v)),
         field('Instead of HANDLING', p.handlingLabel, (v) => c.update((x) => x.handlingLabel = v)),
-        field('Whole bottom line (instead of the tyres)', p.bottomText, (v) => c.update((x) => x.bottomText = v)),
+        field('Instead of the word Tyres', p.bottomText, (v) => c.update((x) => x.bottomText = v)),
+        field('Instead of DRIVE', p.driveLabel, (v) => c.update((x) => x.driveLabel = v)),
         ListenableBuilder(
           listenable: c.store.settings,
           builder: (context, _) => Wrap(
@@ -45,7 +46,7 @@ class StatNames extends StatelessWidget {
                 avatar: const Icon(Icons.save, size: 18),
                 label: const Text('Save this set'),
                 onPressed: () => c.store.settings
-                    .addLabelSet([p.speedLabel, p.accelLabel, p.handlingLabel, p.bottomText]),
+                    .addLabelSet([p.speedLabel, p.accelLabel, p.handlingLabel, p.bottomText, p.driveLabel]),
               ),
               for (final set in c.store.settings.labelSets)
                 InputChip(
@@ -56,6 +57,7 @@ class StatNames extends StatelessWidget {
                       x.accelLabel = set[1];
                       x.handlingLabel = set[2];
                       x.bottomText = set[3];
+                      x.driveLabel = set[4];
                     });
                     c.rebuildForm();
                   },

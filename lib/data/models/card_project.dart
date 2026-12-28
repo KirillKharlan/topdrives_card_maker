@@ -48,6 +48,7 @@ class CardProject {
     this.accelLabel = '',
     this.handlingLabel = '',
     this.bottomText = '',
+    this.driveLabel = '',
     this.favorite = false,
     this.prizeText = defaultPrizeText,
     List<CardTag>? tags,
@@ -137,6 +138,7 @@ class CardProject {
   String accelLabel;
   String handlingLabel;
   String bottomText;
+  String driveLabel;
 
   String prizeText;
   /// Tags shown above the card, left to right (ready-made or custom).
@@ -204,6 +206,7 @@ class CardProject {
     accelLabel = o.accelLabel;
     handlingLabel = o.handlingLabel;
     bottomText = o.bottomText;
+    driveLabel = o.driveLabel;
     prizeText = o.prizeText;
     tags = o.tags;
   }
@@ -251,6 +254,7 @@ class CardProject {
         if (accelLabel.isNotEmpty) 'accelLabel': accelLabel,
         if (handlingLabel.isNotEmpty) 'handlingLabel': handlingLabel,
         if (bottomText.isNotEmpty) 'bottomText': bottomText,
+        if (driveLabel.isNotEmpty) 'driveLabel': driveLabel,
         'prizeText': prizeText,
         'tags': tags.map((t) => t.toJson()).toList(),
         'updatedAt': updatedAt.toIso8601String(),
@@ -315,6 +319,7 @@ class CardProject {
       accelLabel: (j['accelLabel'] as String?) ?? '',
       handlingLabel: (j['handlingLabel'] as String?) ?? '',
       bottomText: (j['bottomText'] as String?) ?? '',
+      driveLabel: (j['driveLabel'] as String?) ?? '',
       prizeText: s('prizeText', defaultPrizeText),
       tags: tags,
       updatedAt: DateTime.tryParse(j['updatedAt'] as String? ?? ''),

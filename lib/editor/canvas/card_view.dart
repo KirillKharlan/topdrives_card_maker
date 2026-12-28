@@ -183,6 +183,7 @@ class CardView extends StatelessWidget {
                         if (project.accelLabel.isNotEmpty) accelPatch,
                         if (project.handlingLabel.isNotEmpty) handlingPatch,
                         if (project.bottomText.isNotEmpty) tyresPatch,
+                        if (project.driveLabel.isNotEmpty) drivePatch,
                       ],
                     ],
                   ),
@@ -197,6 +198,14 @@ class CardView extends StatelessWidget {
                             baseline: (t.id == 'modern' ? 256.0 : 252.0) + i * 182.5),
                         parts: [(name.toUpperCase(), false)],
                       ),
+                if (t.hasField('tyre') && project.driveLabel.isNotEmpty)
+                  FieldText(
+                    scale: t.textScale,
+                    rect: FieldRect(
+                        x: 1078, y: 0, w: 237, h: 50, size: 50, align: 'right',
+                        baseline: t.id == 'modern' ? 804.0 : 798.0),
+                    parts: [(project.driveLabel.toUpperCase(), false)],
+                  ),
                 if (logoFile != null) _logo(),
                 if (project.showFlag && CountryFlags.has(project.country))
                   FlagBadge(code: project.country, spec: t.flag),
@@ -234,7 +243,11 @@ class CardView extends StatelessWidget {
                         : FieldRect(
                             x: 420, y: 750.5, w: 630, h: 66, size: t.field('tyre').size, align: 'right',
                             baseline: (t.field('tyre').baseline ?? 800) + offset),
-                    parts: [(project.bottomText.isEmpty ? project.tyre.toUpperCase() : project.bottomText, false)],
+                    // The tyre stays selectable; an own word only takes the place of "Tyres".
+                    parts: [
+                      (project.tyre.toUpperCase(), false),
+                      if (project.bottomText.isNotEmpty) ('  ${project.bottomText}', false),
+                    ],
                   ),
                 ),
                 FieldText(scale: t.textScale, rect: t.field('rq'), parts: [(project.rq, true)]),

@@ -18,7 +18,7 @@ class SettingsRepository extends ChangeNotifier {
   bool _betaMatches = false;
   final List<List<String>> _labelSets = [];
 
-  /// Saved stat names: speed, 0-60, handling, bottom line.
+  /// Saved stat names: speed, 0-60, handling, the word after the tyre, drive.
   List<List<String>> get labelSets => List.unmodifiable(_labelSets);
 
   Future<void> addLabelSet(List<String> set) async {
@@ -86,7 +86,10 @@ class SettingsRepository extends ChangeNotifier {
       final sets = data['labelSets'];
       if (sets is List) {
         for (final set in sets.whereType<List>()) {
-          if (set.length == 4) _labelSets.add(set.map((e) => '$e').toList());
+          // sets saved before the drive name have four entries
+          if (set.length == 4 || set.length == 5) {
+            _labelSets.add([...set.map((e) => '$e'), if (set.length == 4) '']);
+          }
         }
       }
       final beta = data['betaMatches'];
