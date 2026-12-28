@@ -14,10 +14,15 @@ class StatNames extends StatelessWidget {
     final p = c.project;
     Widget field(String label, String value, ValueChanged<String> onChanged) => Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: TextFormField(
-            initialValue: value,
-            decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), isDense: true),
-            onChanged: onChanged,
+          // A bucket of its own: the text inside must not read the tile's "expanded" flag
+          // as its scroll position.
+          child: PageStorage(
+            bucket: PageStorageBucket(),
+            child: TextFormField(
+              initialValue: value,
+              decoration: InputDecoration(labelText: label, border: const OutlineInputBorder(), isDense: true),
+              onChanged: onChanged,
+            ),
           ),
         );
     return ExpansionTile(
