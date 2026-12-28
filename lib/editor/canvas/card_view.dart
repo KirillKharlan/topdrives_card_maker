@@ -14,7 +14,6 @@ import 'photo_layer.dart';
 import 'flag_badge.dart';
 import 'title_text.dart';
 import '../../data/country_flags.dart';
-import 'frame_image.dart';
 
 /// The card itself, drawn at the template's native size (e.g. 1338x828).
 /// Layers, bottom to top: background, photo, class frame, logo, texts.
@@ -174,39 +173,29 @@ class CardView extends StatelessWidget {
                 child: Stack(
                   children: [
                 Positioned.fill(
-                  child: FrameImage(
-                    asset: frame,
+                  child: Image.asset(
+                    frame,
                     cacheWidth: lite ? 700 : null,
-                    patches: [
-                      if (t.hasField('tyre')) ...[
-                        if (project.speedLabel.isNotEmpty) speedPatch,
-                        if (project.accelLabel.isNotEmpty) accelPatch,
-                        if (project.handlingLabel.isNotEmpty) handlingPatch,
-                        if (project.bottomText.isNotEmpty) tyresPatch,
-                        if (project.driveLabel.isNotEmpty) drivePatch,
-                        if (project.driveValue.isNotEmpty) driveValuePatch,
-                      ],
-                    ],
+                    fit: BoxFit.fill,
+                    filterQuality: FilterQuality.high,
+                    gaplessPlayback: true,
                   ),
                 ),
                 if (t.hasField('tyre'))
-                  for (final (i, name) in [project.speedLabel, project.accelLabel, project.handlingLabel].indexed)
-                    if (name.isNotEmpty)
-                      FieldText(
-                        scale: t.textScale,
-                        rect: FieldRect(
-                            x: 1078, y: 0, w: 237, h: 50, size: 50, align: 'right',
-                            baseline: (t.id == 'modern' ? 256.0 : 252.0) + i * 182.5),
-                        parts: [(name.toUpperCase(), false)],
-                      ),
-                if (t.hasField('tyre') && project.driveLabel.isNotEmpty)
-                  FieldText(
-                    scale: t.textScale,
-                    rect: FieldRect(
-                        x: 1078, y: 0, w: 237, h: 50, size: 50, align: 'right',
-                        baseline: t.id == 'modern' ? 804.0 : 798.0),
-                    parts: [(project.driveLabel.toUpperCase(), false)],
-                  ),
+                  for (final (i, name) in [
+                    project.speedLabel,
+                    project.accelLabel,
+                    project.handlingLabel,
+                    project.driveLabel,
+                  ].indexed)
+                    FieldText(
+                      scale: t.textScale,
+                      rect: FieldRect(
+                          x: 1078, y: 0, w: 237, h: 50, size: 50, align: 'right',
+                          // three panels 182.5 apart, the drive panel a little lower
+                          baseline: (t.id == 'modern' ? 256.0 : 252.0) + (i < 3 ? i * 182.5 : 547.0)),
+                      parts: [(name.toUpperCase(), false)],
+                    ),
                 if (logoFile != null) _logo(),
                 if (project.showFlag && CountryFlags.has(project.country))
                   FlagBadge(code: project.country, spec: t.flag),
@@ -232,28 +221,28 @@ class CardView extends StatelessWidget {
                 if (t.hasField('weight'))
                   FieldText(scale: t.textScale, rect: t.field('weight'), parts: [(project.weight, true)]),
                 // The frame already contains "WD"; we add only R / F / 4.
-                if (t.hasField('tyre') && project.driveValue.isNotEmpty)
+                // RWD / FWD / 4WD (or the own value) is all text: the frame has no "WD".
+                if (t.hasField('tyre'))
                   FieldText(
                     scale: t.textScale,
                     rect: FieldRect(
                         x: 1090, y: 640, w: 226, h: 112, size: 98, align: 'right',
                         baseline: t.id == 'modern' ? 747.0 : 742.0),
-                    parts: [(project.driveValue.toUpperCase(), true)],
+                    parts: project.driveValue.isNotEmpty
+                        ? [(project.driveValue.toUpperCase(), true)]
+                        : [if (drivePrefix.isNotEmpty) (drivePrefix, true), ('WD', false)],
                   )
                 else
                   FieldText(scale: t.textScale, rect: t.field('drivePrefix'), parts: [(drivePrefix, true)]),
-                // The word "Tyres" is part of the frame; we add only the tyre name before it.
+                // The tyre name and the word after it ("Tyres" unless changed).
                 if (t.hasField('tyre'))
                   ValueListenableBuilder<double>(
                   valueListenable: LayoutTweaks.tyreNameOffset,
                   builder: (context, offset, _) => FieldText(
                     scale: t.textScale,
-                    rect: project.bottomText.isEmpty
-                        ? t.field('tyre').shifted(offset)
-                        : FieldRect(
-                            x: 420, y: 750.5, w: 630, h: 66, size: t.field('tyre').size, align: 'right',
-                            baseline: (t.field('tyre').baseline ?? 800) + offset),
-                    // The tyre stays selectable; an own word only takes the place of "Tyres".
+                    rect: FieldRect(
+                        x: 420, y: 750.5, w: t.id == 'modern' ? 617 : 630, h: 66, size: t.field('tyre').size,
+                        align: 'right', baseline: (t.field('tyre').baseline ?? 800) + offset),
                     parts: [
                       (project.tyre.toUpperCase(), false),
                       if (project.bottomText.isNotEmpty) ('  ${project.bottomText}', false),

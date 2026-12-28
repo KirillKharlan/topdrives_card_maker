@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../data/models/card_project.dart';
 import '../editor_controller.dart';
 
 /// Own names for the stats and own bottom line, with saved sets of them.
@@ -29,14 +30,14 @@ class StatNames extends StatelessWidget {
       // Its own storage slot: otherwise it reads the form's scroll offset as "expanded".
       key: const PageStorageKey('stat-names'),
       tilePadding: EdgeInsets.zero,
-      title: const Text('Custom stat names'),
+      title: const Text('Stat names'),
       childrenPadding: const EdgeInsets.only(top: 8),
       children: [
-        field('Instead of TOP SPEED', p.speedLabel, (v) => c.update((x) => x.speedLabel = v)),
-        field('Instead of 0-60MPH', p.accelLabel, (v) => c.update((x) => x.accelLabel = v)),
-        field('Instead of HANDLING', p.handlingLabel, (v) => c.update((x) => x.handlingLabel = v)),
-        field('Instead of the word Tyres', p.bottomText, (v) => c.update((x) => x.bottomText = v)),
-        field('Instead of DRIVE', p.driveLabel, (v) => c.update((x) => x.driveLabel = v)),
+        field('Name of the first stat', p.speedLabel, (v) => c.update((x) => x.speedLabel = v)),
+        field('Name of the second stat', p.accelLabel, (v) => c.update((x) => x.accelLabel = v)),
+        field('Name of the third stat', p.handlingLabel, (v) => c.update((x) => x.handlingLabel = v)),
+        field('Word after the tyre', p.bottomText, (v) => c.update((x) => x.bottomText = v)),
+        field('Name under the drive', p.driveLabel, (v) => c.update((x) => x.driveLabel = v)),
         field('Value instead of RWD', p.driveValue, (v) => c.update((x) => x.driveValue = v)),
         ListenableBuilder(
           listenable: c.store.settings,
@@ -54,11 +55,13 @@ class StatNames extends StatelessWidget {
                   label: Text(set.where((s) => s.isNotEmpty).join(' / ')),
                   onPressed: () {
                     c.update((x) {
-                      x.speedLabel = set[0];
-                      x.accelLabel = set[1];
-                      x.handlingLabel = set[2];
-                      x.bottomText = set[3];
-                      x.driveLabel = set[4];
+                      // old sets kept '' for "as printed"
+                      String or(String s, String standard) => s.isEmpty ? standard : s;
+                      x.speedLabel = or(set[0], CardProject.speedLabelDefault);
+                      x.accelLabel = or(set[1], CardProject.accelLabelDefault);
+                      x.handlingLabel = or(set[2], CardProject.handlingLabelDefault);
+                      x.bottomText = or(set[3], CardProject.bottomTextDefault);
+                      x.driveLabel = or(set[4], CardProject.driveLabelDefault);
                     });
                     c.rebuildForm();
                   },

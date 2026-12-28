@@ -44,11 +44,11 @@ class CardProject {
     this.rq = '',
     this.prize = false,
     this.pop3d = false,
-    this.speedLabel = '',
-    this.accelLabel = '',
-    this.handlingLabel = '',
-    this.bottomText = '',
-    this.driveLabel = '',
+    this.speedLabel = speedLabelDefault,
+    this.accelLabel = accelLabelDefault,
+    this.handlingLabel = handlingLabelDefault,
+    this.bottomText = bottomTextDefault,
+    this.driveLabel = driveLabelDefault,
     this.driveValue = '',
     this.favorite = false,
     this.prizeText = defaultPrizeText,
@@ -134,7 +134,14 @@ class CardProject {
   bool prize;
   bool pop3d;
 
-  /// Own stat names and bottom line; empty keeps what is printed on the frame.
+  // The names a new card starts with; the frames have no words of their own.
+  static const speedLabelDefault = 'TOP SPEED';
+  static const accelLabelDefault = '0-60MPH';
+  static const handlingLabelDefault = 'HANDLING';
+  static const bottomTextDefault = 'Tyres';
+  static const driveLabelDefault = 'DRIVE';
+
+  /// Stat names and the word after the tyre; all editable.
   String speedLabel;
   String accelLabel;
   String handlingLabel;
@@ -160,7 +167,7 @@ class CardProject {
   }
 
   bool get accelIsNotApplicable {
-    if (speedLabel.isNotEmpty || accelLabel.isNotEmpty) return false; // other stats
+    if (speedLabel != speedLabelDefault || accelLabel != accelLabelDefault) return false; // other stats
     final speed = double.tryParse(topSpeed.trim().replaceAll(',', '.'));
     return speed != null && speed < 60;
   }
@@ -255,11 +262,11 @@ class CardProject {
         'favorite': favorite,
         'prize': prize,
         'pop3d': pop3d,
-        if (speedLabel.isNotEmpty) 'speedLabel': speedLabel,
-        if (accelLabel.isNotEmpty) 'accelLabel': accelLabel,
-        if (handlingLabel.isNotEmpty) 'handlingLabel': handlingLabel,
-        if (bottomText.isNotEmpty) 'bottomText': bottomText,
-        if (driveLabel.isNotEmpty) 'driveLabel': driveLabel,
+        'speedLabel': speedLabel, // written when empty too: cleared is not default
+        'accelLabel': accelLabel, // written when empty too: cleared is not default
+        'handlingLabel': handlingLabel, // written when empty too: cleared is not default
+        'bottomText': bottomText, // written when empty too: cleared is not default
+        'driveLabel': driveLabel, // written when empty too: cleared is not default
         if (driveValue.isNotEmpty) 'driveValue': driveValue,
         'prizeText': prizeText,
         'tags': tags.map((t) => t.toJson()).toList(),
@@ -321,11 +328,11 @@ class CardProject {
       favorite: j['favorite'] as bool? ?? false,
       prize: (j['prize'] as bool?) ?? false,
       pop3d: (j['pop3d'] as bool?) ?? false,
-      speedLabel: (j['speedLabel'] as String?) ?? '',
-      accelLabel: (j['accelLabel'] as String?) ?? '',
-      handlingLabel: (j['handlingLabel'] as String?) ?? '',
-      bottomText: (j['bottomText'] as String?) ?? '',
-      driveLabel: (j['driveLabel'] as String?) ?? '',
+      speedLabel: (j['speedLabel'] as String?) ?? speedLabelDefault,
+      accelLabel: (j['accelLabel'] as String?) ?? accelLabelDefault,
+      handlingLabel: (j['handlingLabel'] as String?) ?? handlingLabelDefault,
+      bottomText: (j['bottomText'] as String?) ?? bottomTextDefault,
+      driveLabel: (j['driveLabel'] as String?) ?? driveLabelDefault,
       driveValue: (j['driveValue'] as String?) ?? '',
       prizeText: s('prizeText', defaultPrizeText),
       tags: tags,

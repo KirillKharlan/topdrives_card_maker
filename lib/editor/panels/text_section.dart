@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../editor_controller.dart';
+import '../../data/models/card_project.dart';
 import 'section_card.dart';
 import 'stat_names.dart';
 
@@ -150,7 +151,7 @@ class TextSection extends StatelessWidget {
           _field('RQ', p.rq, (v) => c.update((x) => x.rq = v), keyboard: number),
         ]),
         _row([
-          if (p.speedLabel.isEmpty)
+          if (p.speedLabel == CardProject.speedLabelDefault)
             _TopSpeedField(
               value: p.topSpeed,
               onChanged: (v) => c.update((x) => x.topSpeed = v),
@@ -158,17 +159,19 @@ class TextSection extends StatelessWidget {
           else
             _field(p.speedLabel, p.topSpeed, (v) => c.update((x) => x.topSpeed = v)),
           _field(
-            p.accelLabel.isEmpty ? '0-60' : p.accelLabel,
+            p.accelLabel == CardProject.accelLabelDefault ? '0-60' : p.accelLabel,
             p.accel,
             (v) => c.update((x) => x.accel = v),
-            keyboard: p.accelLabel.isEmpty ? decimal : null,
+            keyboard: p.accelLabel == CardProject.accelLabelDefault ? decimal : null,
             helper: p.accelIsNotApplicable ? 'Shown as N/A (top speed is below 60)' : null,
           ),
           _field(
-              p.handlingLabel.isEmpty ? c.template.fieldLabels['handling'] ?? 'Handling' : p.handlingLabel,
+              p.handlingLabel == CardProject.handlingLabelDefault
+                  ? c.template.fieldLabels['handling'] ?? 'Handling'
+                  : p.handlingLabel,
               p.handling,
               (v) => c.update((x) => x.handling = v),
-              keyboard: p.handlingLabel.isEmpty ? number : null),
+              keyboard: p.handlingLabel == CardProject.handlingLabelDefault ? number : null),
         ]),
         if (c.template.hasField('tyre')) StatNames(controller: c),
         // Only some templates have a place for the weight.
