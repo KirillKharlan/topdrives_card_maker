@@ -21,6 +21,8 @@ class StatNames extends StatelessWidget {
           ),
         );
     return ExpansionTile(
+      // Its own storage slot: otherwise it reads the form's scroll offset as "expanded".
+      key: const PageStorageKey('stat-names'),
       tilePadding: EdgeInsets.zero,
       title: const Text('Custom stat names'),
       childrenPadding: const EdgeInsets.only(top: 8),
