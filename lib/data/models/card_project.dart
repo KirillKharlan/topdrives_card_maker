@@ -49,6 +49,7 @@ class CardProject {
     this.handlingLabel = '',
     this.bottomText = '',
     this.driveLabel = '',
+    this.driveValue = '',
     this.favorite = false,
     this.prizeText = defaultPrizeText,
     List<CardTag>? tags,
@@ -140,6 +141,9 @@ class CardProject {
   String bottomText;
   String driveLabel;
 
+  /// Own big value instead of RWD / FWD / 4WD.
+  String driveValue;
+
   String prizeText;
   /// Tags shown above the card, left to right (ready-made or custom).
   List<CardTag> tags;
@@ -207,6 +211,7 @@ class CardProject {
     handlingLabel = o.handlingLabel;
     bottomText = o.bottomText;
     driveLabel = o.driveLabel;
+    driveValue = o.driveValue;
     prizeText = o.prizeText;
     tags = o.tags;
   }
@@ -255,6 +260,7 @@ class CardProject {
         if (handlingLabel.isNotEmpty) 'handlingLabel': handlingLabel,
         if (bottomText.isNotEmpty) 'bottomText': bottomText,
         if (driveLabel.isNotEmpty) 'driveLabel': driveLabel,
+        if (driveValue.isNotEmpty) 'driveValue': driveValue,
         'prizeText': prizeText,
         'tags': tags.map((t) => t.toJson()).toList(),
         'updatedAt': updatedAt.toIso8601String(),
@@ -320,6 +326,7 @@ class CardProject {
       handlingLabel: (j['handlingLabel'] as String?) ?? '',
       bottomText: (j['bottomText'] as String?) ?? '',
       driveLabel: (j['driveLabel'] as String?) ?? '',
+      driveValue: (j['driveValue'] as String?) ?? '',
       prizeText: s('prizeText', defaultPrizeText),
       tags: tags,
       updatedAt: DateTime.tryParse(j['updatedAt'] as String? ?? ''),

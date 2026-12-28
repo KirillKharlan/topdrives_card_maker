@@ -184,6 +184,7 @@ class CardView extends StatelessWidget {
                         if (project.handlingLabel.isNotEmpty) handlingPatch,
                         if (project.bottomText.isNotEmpty) tyresPatch,
                         if (project.driveLabel.isNotEmpty) drivePatch,
+                        if (project.driveValue.isNotEmpty) driveValuePatch,
                       ],
                     ],
                   ),
@@ -231,7 +232,16 @@ class CardView extends StatelessWidget {
                 if (t.hasField('weight'))
                   FieldText(scale: t.textScale, rect: t.field('weight'), parts: [(project.weight, true)]),
                 // The frame already contains "WD"; we add only R / F / 4.
-                FieldText(scale: t.textScale, rect: t.field('drivePrefix'), parts: [(drivePrefix, true)]),
+                if (t.hasField('tyre') && project.driveValue.isNotEmpty)
+                  FieldText(
+                    scale: t.textScale,
+                    rect: FieldRect(
+                        x: 1090, y: 640, w: 226, h: 112, size: 98, align: 'right',
+                        baseline: t.id == 'modern' ? 747.0 : 742.0),
+                    parts: [(project.driveValue.toUpperCase(), true)],
+                  )
+                else
+                  FieldText(scale: t.textScale, rect: t.field('drivePrefix'), parts: [(drivePrefix, true)]),
                 // The word "Tyres" is part of the frame; we add only the tyre name before it.
                 if (t.hasField('tyre'))
                   ValueListenableBuilder<double>(

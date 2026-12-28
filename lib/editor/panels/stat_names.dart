@@ -37,6 +37,7 @@ class StatNames extends StatelessWidget {
         field('Instead of HANDLING', p.handlingLabel, (v) => c.update((x) => x.handlingLabel = v)),
         field('Instead of the word Tyres', p.bottomText, (v) => c.update((x) => x.bottomText = v)),
         field('Instead of DRIVE', p.driveLabel, (v) => c.update((x) => x.driveLabel = v)),
+        field('Value instead of RWD', p.driveValue, (v) => c.update((x) => x.driveValue = v)),
         ListenableBuilder(
           listenable: c.store.settings,
           builder: (context, _) => Wrap(
