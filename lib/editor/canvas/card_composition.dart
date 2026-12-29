@@ -59,9 +59,9 @@ class CardComposition extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (project.tags.isNotEmpty)
+                if (project.tags.isNotEmpty || project.showsWatermark)
                   TagStrip(project: project, template: template),
-                if (cover != null && project.tags.isEmpty)
+                if (cover != null && project.tags.isEmpty && !project.showsWatermark)
                   const SizedBox(height: PopLayer.overflow),
                 RepaintBoundary(
                   key: cardKey,

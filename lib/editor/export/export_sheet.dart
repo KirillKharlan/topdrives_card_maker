@@ -11,7 +11,7 @@ import 'card_exporter.dart';
 /// are included, so the saved picture looks like the editor preview. The
 /// cropped car photo can also be saved on its own.
 Future<void> showExportSheet(BuildContext context, EditorController c) {
-  final hasExtras = c.project.prize || c.project.tags.isNotEmpty;
+  final hasExtras = c.project.prize || c.project.tags.isNotEmpty || c.project.showsWatermark;
   final hasPhoto = c.photoFile != null;
   var includeExtras = true;
   // The frames are drawn at 2400 px wide, so 2400 / 1338 shows them at their real size.

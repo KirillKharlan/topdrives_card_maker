@@ -16,6 +16,23 @@ class SettingsRepository extends ChangeNotifier {
   final List<CardTag> _customTags = [];
   double _tyreNameOffset = 0;
   bool _betaMatches = false;
+  String _watermarkNick = '';
+  bool _watermarkByDefault = false;
+
+  String get watermarkNick => _watermarkNick;
+  bool get watermarkByDefault => _watermarkByDefault;
+
+  Future<void> setWatermarkNick(String nick) async {
+    _watermarkNick = nick;
+    await _save();
+    notifyListeners();
+  }
+
+  Future<void> setWatermarkByDefault(bool value) async {
+    _watermarkByDefault = value;
+    await _save();
+    notifyListeners();
+  }
   final List<List<String>> _labelSets = [];
 
   /// Saved stat names: speed, 0-60, handling, the word after the tyre, drive.
@@ -92,6 +109,8 @@ class SettingsRepository extends ChangeNotifier {
           }
         }
       }
+      _watermarkNick = data['watermarkNick'] as String? ?? '';
+      _watermarkByDefault = data['watermarkByDefault'] == true;
       final beta = data['betaMatches'];
       if (beta is bool) _betaMatches = beta;
       final engine = data['fillEngine'];
@@ -200,6 +219,8 @@ class SettingsRepository extends ChangeNotifier {
         'customTags': _customTags.map((t) => t.toJson()).toList(),
         'tyreNameOffset': _tyreNameOffset,
         'betaMatches': _betaMatches,
+        'watermarkNick': _watermarkNick,
+        'watermarkByDefault': _watermarkByDefault,
         'labelSets': _labelSets,
         'fillEngine': _fillEngine,
       });

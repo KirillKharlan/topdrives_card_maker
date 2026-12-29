@@ -4,6 +4,7 @@ import '../../data/models/card_project.dart';
 import '../../data/tag_images.dart';
 import '../../templates/template_spec.dart';
 import 'custom_tag_view.dart';
+import 'watermark_badge.dart';
 
 /// Tags above the card, side by side (wrapping to a new line if they do not
 /// fit the card width).
@@ -25,7 +26,11 @@ class TagStrip extends StatelessWidget {
           ex.tagPaddingLeft,
           ex.tagPaddingBottom,
         ),
-        child: Wrap(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Wrap(
           spacing: ex.tagGap,
           runSpacing: ex.tagGap,
           children: [
@@ -50,6 +55,19 @@ class TagStrip extends StatelessWidget {
                   filterQuality: FilterQuality.high,
                   errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                 ),
+          ],
+        ),
+            ),
+            if (project.showsWatermark) ...[
+              SizedBox(width: ex.tagGap),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: template.width * 0.42),
+                child: WatermarkBadge(
+                  nick: project.watermark.trim(),
+                  height: ex.tagHeight * project.tagScale,
+                ),
+              ),
+            ],
           ],
         ),
       ),

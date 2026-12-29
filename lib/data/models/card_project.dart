@@ -44,6 +44,8 @@ class CardProject {
     this.rq = '',
     this.prize = false,
     this.pop3d = false,
+    this.watermarkOn = false,
+    this.watermark = '',
     this.speedLabel = speedLabelDefault,
     this.accelLabel = accelLabelDefault,
     this.handlingLabel = handlingLabelDefault,
@@ -134,6 +136,12 @@ class CardProject {
   bool prize;
   bool pop3d;
 
+  /// The author's mark at the top right.
+  bool watermarkOn;
+  String watermark;
+
+  bool get showsWatermark => watermarkOn && watermark.trim().isNotEmpty;
+
   // The names a new card starts with; the frames have no words of their own.
   static const speedLabelDefault = 'TOP SPEED';
   static const accelLabelDefault = '0-60MPH';
@@ -213,6 +221,8 @@ class CardProject {
     favorite = o.favorite;
     prize = o.prize;
     pop3d = o.pop3d;
+    watermarkOn = o.watermarkOn;
+    watermark = o.watermark;
     speedLabel = o.speedLabel;
     accelLabel = o.accelLabel;
     handlingLabel = o.handlingLabel;
@@ -262,6 +272,8 @@ class CardProject {
         'favorite': favorite,
         'prize': prize,
         'pop3d': pop3d,
+        'watermarkOn': watermarkOn,
+        'watermark': watermark,
         'speedLabel': speedLabel, // written when empty too: cleared is not default
         'accelLabel': accelLabel, // written when empty too: cleared is not default
         'handlingLabel': handlingLabel, // written when empty too: cleared is not default
@@ -328,6 +340,8 @@ class CardProject {
       favorite: j['favorite'] as bool? ?? false,
       prize: (j['prize'] as bool?) ?? false,
       pop3d: (j['pop3d'] as bool?) ?? false,
+      watermarkOn: (j['watermarkOn'] as bool?) ?? false,
+      watermark: (j['watermark'] as String?) ?? '',
       speedLabel: (j['speedLabel'] as String?) ?? speedLabelDefault,
       accelLabel: (j['accelLabel'] as String?) ?? accelLabelDefault,
       handlingLabel: (j['handlingLabel'] as String?) ?? handlingLabelDefault,

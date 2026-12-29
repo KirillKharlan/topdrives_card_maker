@@ -27,7 +27,7 @@ class AlbumExporter {
   }) async {
     final template = store.templateFor(project);
     final scale = pixelRatio ?? 2400 / template.width;
-    final withExtras = extras && (project.prize || project.tags.isNotEmpty);
+    final withExtras = extras && (project.prize || project.tags.isNotEmpty || project.showsWatermark);
     final key = GlobalKey();
     final photo = store.photoFileFor(project);
     if (photo != null) {

@@ -42,6 +42,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Future<void> _newCard() async {
     final project = CardProject.create();
+    if (store.settings.watermarkByDefault) {
+      project.watermarkOn = true;
+      project.watermark = store.settings.watermarkNick;
+    }
     await store.projects.save(project);
     if (!mounted) return;
     await Navigator.push(

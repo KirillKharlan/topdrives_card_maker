@@ -7,6 +7,7 @@ import 'media_section.dart';
 import 'options_section.dart';
 import 'size_section.dart';
 import 'text_section.dart';
+import 'watermark_section.dart';
 
 /// The scrollable form under the preview. One section per concern.
 class FieldsPanel extends StatelessWidget {
@@ -31,6 +32,7 @@ class FieldsPanel extends StatelessWidget {
           SizeSection(controller: controller),
           OptionsSection(controller: controller),
           ExtrasSection(controller: controller),
+          WatermarkSection(controller: controller),
         ],
       ),
     );
