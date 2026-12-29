@@ -2,14 +2,17 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../data/models/card_project.dart';
+import '../../data/tag_images.dart';
 import 'custom_tag_view.dart';
 
 /// The author's mark at the top right: a dark red tag with the nick and a round "TD" badge.
 class WatermarkBadge extends StatelessWidget {
-  const WatermarkBadge({super.key, required this.nick, required this.height});
+  const WatermarkBadge({super.key, required this.nick, required this.height, this.logo = ''});
 
   final String nick;
   final double height;
+  final String logo; // see CardProject.watermarkLogo
 
   static const _border = Color(0xFF7E1214);
 
@@ -17,7 +20,8 @@ class WatermarkBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       height: height,
-      padding: EdgeInsets.only(left: height * 0.33, right: height * 0.17),
+      padding: EdgeInsets.only(
+          left: height * 0.33, right: height * (logo == CardProject.noWatermarkLogo ? 0.33 : 0.17)),
       decoration: BoxDecoration(
         color: CustomTagView.fillFor(_border.toARGB32()),
         border: Border.all(color: _border, width: height * 0.08),
@@ -35,8 +39,31 @@ class WatermarkBadge extends StatelessWidget {
               style: CustomTagView.labelStyle(height),
             ),
           ),
-          SizedBox(width: height * 0.12),
-          CustomPaint(
+          if (logo != CardProject.noWatermarkLogo) ...[
+            SizedBox(width: height * 0.12),
+            _icon(),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _icon() {
+    final file = logo.isEmpty ? null : TagImages.fileOf(logo);
+    if (file == null) return _drawn();
+    return ClipOval(
+      child: Image.file(
+        file,
+        width: height * 0.68,
+        height: height * 0.68,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.high,
+        errorBuilder: (_, __, ___) => _drawn(),
+      ),
+    );
+  }
+
+  Widget _drawn() => CustomPaint(
             size: Size.square(height * 0.68),
             painter: _Ring(),
             child: SizedBox.square(
@@ -50,11 +77,7 @@ class WatermarkBadge extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
+          );
 }
 
 /// A red ring open on the right, like a "C" around the letters.

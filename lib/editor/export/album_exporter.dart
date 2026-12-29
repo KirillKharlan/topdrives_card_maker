@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import '../../data/models/card_project.dart';
 import '../../data/repositories/app_store.dart';
 import '../../photo_fill/cutout.dart';
+import '../../data/tag_images.dart';
 import '../canvas/card_composition.dart';
 import 'card_exporter.dart';
 
@@ -35,6 +36,11 @@ class AlbumExporter {
         // Same decode as the card layer uses, so the photo is there in the first frame.
         await precacheImage(ResizeImage(FileImage(photo), width: 2600), context);
       } catch (_) {}
+    }
+    final mark = project.watermarkLogo;
+    if (project.showsWatermark && mark.isNotEmpty && mark != CardProject.noWatermarkLogo && context.mounted) {
+      final file = TagImages.fileOf(mark);
+      if (file != null && file.existsSync()) await precacheImage(FileImage(file), context);
     }
     if (project.pop3d && photo != null && context.mounted) {
       final cutout = cutoutFileFor(photo);

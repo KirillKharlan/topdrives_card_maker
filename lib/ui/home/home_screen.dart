@@ -45,6 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (store.settings.watermarkByDefault) {
       project.watermarkOn = true;
       project.watermark = store.settings.watermarkNick;
+      project.watermarkLogo = store.settings.watermarkLogo;
     }
     await store.projects.save(project);
     if (!mounted) return;

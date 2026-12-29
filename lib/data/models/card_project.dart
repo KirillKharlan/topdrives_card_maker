@@ -46,6 +46,7 @@ class CardProject {
     this.pop3d = false,
     this.watermarkOn = false,
     this.watermark = '',
+    this.watermarkLogo = '',
     this.speedLabel = speedLabelDefault,
     this.accelLabel = accelLabelDefault,
     this.handlingLabel = handlingLabelDefault,
@@ -140,6 +141,10 @@ class CardProject {
   bool watermarkOn;
   String watermark;
 
+  /// '' is the drawn TD badge, [noWatermarkLogo] none, else a picture in [TagImages].
+  String watermarkLogo;
+  static const noWatermarkLogo = '-';
+
   bool get showsWatermark => watermarkOn && watermark.trim().isNotEmpty;
 
   // The names a new card starts with; the frames have no words of their own.
@@ -223,6 +228,7 @@ class CardProject {
     pop3d = o.pop3d;
     watermarkOn = o.watermarkOn;
     watermark = o.watermark;
+    watermarkLogo = o.watermarkLogo;
     speedLabel = o.speedLabel;
     accelLabel = o.accelLabel;
     handlingLabel = o.handlingLabel;
@@ -274,6 +280,7 @@ class CardProject {
         'pop3d': pop3d,
         'watermarkOn': watermarkOn,
         'watermark': watermark,
+        'watermarkLogo': watermarkLogo,
         'speedLabel': speedLabel, // written when empty too: cleared is not default
         'accelLabel': accelLabel, // written when empty too: cleared is not default
         'handlingLabel': handlingLabel, // written when empty too: cleared is not default
@@ -342,6 +349,7 @@ class CardProject {
       pop3d: (j['pop3d'] as bool?) ?? false,
       watermarkOn: (j['watermarkOn'] as bool?) ?? false,
       watermark: (j['watermark'] as String?) ?? '',
+      watermarkLogo: (j['watermarkLogo'] as String?) ?? '',
       speedLabel: (j['speedLabel'] as String?) ?? speedLabelDefault,
       accelLabel: (j['accelLabel'] as String?) ?? accelLabelDefault,
       handlingLabel: (j['handlingLabel'] as String?) ?? handlingLabelDefault,

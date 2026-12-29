@@ -18,6 +18,15 @@ class SettingsRepository extends ChangeNotifier {
   bool _betaMatches = false;
   String _watermarkNick = '';
   bool _watermarkByDefault = false;
+  String _watermarkLogo = '';
+
+  String get watermarkLogo => _watermarkLogo;
+
+  Future<void> setWatermarkLogo(String logo) async {
+    _watermarkLogo = logo;
+    await _save();
+    notifyListeners();
+  }
 
   String get watermarkNick => _watermarkNick;
   bool get watermarkByDefault => _watermarkByDefault;
@@ -111,6 +120,7 @@ class SettingsRepository extends ChangeNotifier {
       }
       _watermarkNick = data['watermarkNick'] as String? ?? '';
       _watermarkByDefault = data['watermarkByDefault'] == true;
+      _watermarkLogo = data['watermarkLogo'] as String? ?? '';
       final beta = data['betaMatches'];
       if (beta is bool) _betaMatches = beta;
       final engine = data['fillEngine'];
@@ -221,6 +231,7 @@ class SettingsRepository extends ChangeNotifier {
         'betaMatches': _betaMatches,
         'watermarkNick': _watermarkNick,
         'watermarkByDefault': _watermarkByDefault,
+        'watermarkLogo': _watermarkLogo,
         'labelSets': _labelSets,
         'fillEngine': _fillEngine,
       });

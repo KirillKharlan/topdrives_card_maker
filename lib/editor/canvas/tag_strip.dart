@@ -64,6 +64,7 @@ class TagStrip extends StatelessWidget {
                 constraints: BoxConstraints(maxWidth: template.width * 0.42),
                 child: WatermarkBadge(
                   nick: project.watermark.trim(),
+                  logo: project.watermarkLogo,
                   height: ex.tagHeight * project.tagScale,
                 ),
               ),
