@@ -198,7 +198,13 @@ class CardView extends StatelessWidget {
                     ),
                 if (logoFile != null) _logo(),
                 if (project.showFlag && CountryFlags.has(project.country))
-                  FlagBadge(code: project.country, spec: t.flag),
+                  // The flag reaches the card's corner: round it like the frame.
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.only(topRight: Radius.circular(17)),
+                      child: Stack(children: [FlagBadge(code: project.country, spec: t.flag)]),
+                    ),
+                  ),
 
                 // Brand keeps its size; the model fits itself into the rest of the line.
                 TitleText(
