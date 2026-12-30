@@ -45,6 +45,8 @@ class CardProject {
     this.prize = false,
     this.pop3d = false,
     this.watermarkOn = false,
+    this.flagWavy = false,
+    this.flagDarken = 0,
     this.watermark = '',
     this.watermarkLogo = '',
     this.speedLabel = speedLabelDefault,
@@ -139,6 +141,10 @@ class CardProject {
 
   /// The author's mark at the top right.
   bool watermarkOn;
+
+  /// Looks of the country flag.
+  bool flagWavy;
+  double flagDarken;
   String watermark;
 
   /// '' is the drawn TD badge, [noWatermarkLogo] none, else a picture in [TagImages].
@@ -227,6 +233,8 @@ class CardProject {
     prize = o.prize;
     pop3d = o.pop3d;
     watermarkOn = o.watermarkOn;
+    flagWavy = o.flagWavy;
+    flagDarken = o.flagDarken;
     watermark = o.watermark;
     watermarkLogo = o.watermarkLogo;
     speedLabel = o.speedLabel;
@@ -279,6 +287,8 @@ class CardProject {
         'prize': prize,
         'pop3d': pop3d,
         'watermarkOn': watermarkOn,
+        'flagWavy': flagWavy,
+        'flagDarken': flagDarken,
         'watermark': watermark,
         'watermarkLogo': watermarkLogo,
         'speedLabel': speedLabel, // written when empty too: cleared is not default
@@ -348,6 +358,8 @@ class CardProject {
       prize: (j['prize'] as bool?) ?? false,
       pop3d: (j['pop3d'] as bool?) ?? false,
       watermarkOn: (j['watermarkOn'] as bool?) ?? false,
+      flagWavy: (j['flagWavy'] as bool?) ?? false,
+      flagDarken: (j['flagDarken'] as num?)?.toDouble() ?? 0,
       watermark: (j['watermark'] as String?) ?? '',
       watermarkLogo: (j['watermarkLogo'] as String?) ?? '',
       speedLabel: (j['speedLabel'] as String?) ?? speedLabelDefault,

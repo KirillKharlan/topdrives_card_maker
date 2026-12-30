@@ -373,6 +373,27 @@ class OptionsSection extends StatelessWidget {
               value: p.showFlag,
               onChanged: (v) => c.update((x) => x.showFlag = v),
             ),
+            if (p.showFlag && CountryFlags.has(p.country)) ...[
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Waving flag'),
+                value: p.flagWavy,
+                onChanged: (v) => c.update((x) => x.flagWavy = v),
+              ),
+              Row(
+                children: [
+                  const Text('Darken'),
+                  Expanded(
+                    child: Slider(
+                      max: 0.8,
+                      value: p.flagDarken.clamp(0.0, 0.8),
+                      onChanged: (v) => c.update((x) => x.flagDarken = v),
+                    ),
+                  ),
+                  Text('${(p.flagDarken * 100).round()}%'),
+                ],
+              ),
+            ],
             if (c.store.settings.customCountries.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 6),

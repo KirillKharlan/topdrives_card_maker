@@ -12,6 +12,7 @@ import 'field_text.dart';
 import 'logo_tile.dart';
 import 'photo_layer.dart';
 import 'flag_badge.dart';
+import 'flag_effects.dart';
 import 'title_text.dart';
 import '../../data/country_flags.dart';
 
@@ -202,7 +203,13 @@ class CardView extends StatelessWidget {
                   Positioned.fill(
                     child: ClipRRect(
                       borderRadius: const BorderRadius.only(topRight: Radius.circular(17)),
-                      child: Stack(children: [FlagBadge(code: project.country, spec: t.flag)]),
+                      child: project.flagWavy || project.flagDarken > 0
+                          ? FlagEffects(
+                              code: project.country,
+                              spec: t.flag,
+                              wavy: project.flagWavy,
+                              darken: project.flagDarken)
+                          : Stack(children: [FlagBadge(code: project.country, spec: t.flag)]),
                     ),
                   ),
 

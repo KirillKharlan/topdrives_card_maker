@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import '../../data/models/card_project.dart';
 import '../../data/repositories/app_store.dart';
 import '../../photo_fill/cutout.dart';
+import '../../data/country_flags.dart';
+import '../../data/iso_countries.dart';
 import '../../data/tag_images.dart';
 import '../canvas/card_composition.dart';
 import 'card_exporter.dart';
@@ -36,6 +38,13 @@ class AlbumExporter {
         // Same decode as the card layer uses, so the photo is there in the first frame.
         await precacheImage(ResizeImage(FileImage(photo), width: 2600), context);
       } catch (_) {}
+    }
+    if (project.showFlag &&
+        (project.flagWavy || project.flagDarken > 0) &&
+        !CountryFlags.hasPainted(project.country) &&
+        IsoCountries.has(project.country) &&
+        context.mounted) {
+      await precacheImage(AssetImage(IsoCountries.assetPath(project.country)), context);
     }
     final mark = project.watermarkLogo;
     if (project.showsWatermark && mark.isNotEmpty && mark != CardProject.noWatermarkLogo && context.mounted) {
