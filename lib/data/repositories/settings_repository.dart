@@ -16,6 +16,24 @@ class SettingsRepository extends ChangeNotifier {
   final List<CardTag> _customTags = [];
   double _tyreNameOffset = 0;
   bool _betaMatches = false;
+
+  // What a new card starts with.
+  String defaultTemplate = '';
+  bool defaultStripeTags = false;
+  bool defaultShowFlag = true;
+  bool defaultFlagWavy = false;
+  double defaultFlagDarken = 0;
+
+  Future<void> setDefaultLook(
+      {String? template, bool? stripeTags, bool? showFlag, bool? flagWavy, double? flagDarken}) async {
+    defaultTemplate = template ?? defaultTemplate;
+    defaultStripeTags = stripeTags ?? defaultStripeTags;
+    defaultShowFlag = showFlag ?? defaultShowFlag;
+    defaultFlagWavy = flagWavy ?? defaultFlagWavy;
+    defaultFlagDarken = flagDarken ?? defaultFlagDarken;
+    notifyListeners(); // first, so the slider follows the finger
+    await _save();
+  }
   String _watermarkNick = '';
   bool _watermarkByDefault = false;
   String _watermarkLogo = '';
@@ -121,6 +139,11 @@ class SettingsRepository extends ChangeNotifier {
       _watermarkNick = data['watermarkNick'] as String? ?? '';
       _watermarkByDefault = data['watermarkByDefault'] == true;
       _watermarkLogo = data['watermarkLogo'] as String? ?? '';
+      defaultTemplate = data['defaultTemplate'] as String? ?? '';
+      defaultStripeTags = data['defaultStripeTags'] == true;
+      defaultShowFlag = data['defaultShowFlag'] != false;
+      defaultFlagWavy = data['defaultFlagWavy'] == true;
+      defaultFlagDarken = ((data['defaultFlagDarken'] as num?)?.toDouble() ?? 0).clamp(0.0, 0.8);
       final beta = data['betaMatches'];
       if (beta is bool) _betaMatches = beta;
       final engine = data['fillEngine'];
@@ -229,6 +252,11 @@ class SettingsRepository extends ChangeNotifier {
         'customTags': _customTags.map((t) => t.toJson()).toList(),
         'tyreNameOffset': _tyreNameOffset,
         'betaMatches': _betaMatches,
+        'defaultTemplate': defaultTemplate,
+        'defaultStripeTags': defaultStripeTags,
+        'defaultShowFlag': defaultShowFlag,
+        'defaultFlagWavy': defaultFlagWavy,
+        'defaultFlagDarken': defaultFlagDarken,
         'watermarkNick': _watermarkNick,
         'watermarkByDefault': _watermarkByDefault,
         'watermarkLogo': _watermarkLogo,

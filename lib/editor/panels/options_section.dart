@@ -209,7 +209,12 @@ class OptionsSection extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: 10),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Tags with a side stripe'),
+                value: p.stripeTags,
+                onChanged: (v) => c.update((x) => x.stripeTags = v),
+              ),
               const Text('Text sizes'),
               const SizedBox(height: 4),
             ],

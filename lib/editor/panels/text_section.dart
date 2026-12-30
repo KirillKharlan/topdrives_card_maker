@@ -4,6 +4,7 @@ import '../editor_controller.dart';
 import '../../data/models/card_project.dart';
 import 'section_card.dart';
 import 'stat_names.dart';
+import '../../data/rarity.dart';
 
 /// Top speed field (miles per hour on the card) with a button under it: if the number
 /// typed in is in km/h, the button turns it into mph right in the field. Right after a
@@ -148,7 +149,16 @@ class TextSection extends StatelessWidget {
         ]),
         _row([
           _field('Year', p.year, (v) => c.update((x) => x.year = v), keyboard: number),
-          _field('RQ', p.rq, (v) => c.update((x) => x.rq = v), keyboard: number),
+          _field(
+              'RQ',
+              p.rq,
+              (v) => c.update((x) {
+                    x.rq = v;
+                    // The class follows the RQ (it can still be picked by hand afterwards).
+                    final cls = x.templateId == 'beta' ? null : classForRq(v);
+                    if (cls != null) x.carClass = cls;
+                  }),
+              keyboard: number),
         ]),
         _row([
           if (p.speedLabel == CardProject.speedLabelDefault)

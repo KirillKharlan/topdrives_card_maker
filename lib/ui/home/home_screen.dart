@@ -10,6 +10,7 @@ import '../collection/card_collection.dart';
 import '../collection/collection_controller.dart';
 import '../collection/selection_app_bar.dart';
 import '../library/library_screen.dart';
+import 'new_card_look.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.store});
@@ -41,7 +42,12 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _newCard() async {
-    final project = CardProject.create();
+    final project = CardProject.create()
+      ..templateId = store.settings.defaultTemplate
+      ..stripeTags = store.settings.defaultStripeTags
+      ..showFlag = store.settings.defaultShowFlag
+      ..flagWavy = store.settings.defaultFlagWavy
+      ..flagDarken = store.settings.defaultFlagDarken;
     if (store.settings.watermarkByDefault) {
       project.watermarkOn = true;
       project.watermark = store.settings.watermarkNick;
@@ -109,6 +115,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         if (value == 'backup') showBackupSheet(context);
                         if (value == 'info') showAppInfoDialog(context, store.settings);
                         if (value == 'beta') _toggleBetaMatches();
+                        if (value == 'look') showNewCardLook(context, store);
                       },
                       itemBuilder: (_) => [
                         if (all.isNotEmpty)
@@ -118,6 +125,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           checked: store.settings.betaMatchesEnabled,
                           child: const Text('Compare with beta cards'),
                         ),
+                        const PopupMenuItem(value: 'look', child: Text('New card look')),
                         const PopupMenuItem(value: 'backup', child: Text('Backup and restore')),
                         const PopupMenuItem(value: 'info', child: Text('Version and updates')),
                       ],

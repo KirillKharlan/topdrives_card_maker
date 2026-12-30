@@ -5,6 +5,8 @@ import '../../data/tag_images.dart';
 import '../../templates/template_spec.dart';
 import 'custom_tag_view.dart';
 import 'watermark_badge.dart';
+import '../../templates/tag_styles.dart';
+import 'stripe_tag_view.dart';
 
 /// Tags above the card, side by side (wrapping to a new line if they do not
 /// fit the card width).
@@ -35,7 +37,13 @@ class TagStrip extends StatelessWidget {
           runSpacing: ex.tagGap,
           children: [
             for (final tag in project.tags)
-              if (tag.isCustom)
+              if (project.stripeTags && !tag.isImage && (tag.isCustom || tagStyles.containsKey(tag.asset)))
+                StripeTagView(
+                  text: tag.isCustom ? tag.text ?? '' : tagStyles[tag.asset]!.$1,
+                  colorValue: tag.isCustom ? tag.colorValue ?? 0xFFF2C21B : tagStyles[tag.asset]!.$2,
+                  height: ex.tagHeight * project.tagScale,
+                )
+              else if (tag.isCustom)
                 CustomTagView(
                   text: tag.text ?? '',
                   colorValue: tag.colorValue ?? 0xFFF2C21B,

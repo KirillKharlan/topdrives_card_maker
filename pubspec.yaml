@@ -36,6 +36,7 @@ flutter:
     - assets/frames/
     - assets/frames/modern/
     - assets/frames/beta/
+    - assets/frames/stripes/
     - assets/overlays/
     - assets/tags/
     - assets/flags/
