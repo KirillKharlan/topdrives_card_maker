@@ -47,6 +47,7 @@ class CardProject {
     this.watermarkOn = false,
     this.flagWavy = false,
     this.flagDarken = 0,
+    this.statsBlurFull = false,
     this.watermark = '',
     this.watermarkLogo = '',
     this.speedLabel = speedLabelDefault,
@@ -145,6 +146,9 @@ class CardProject {
   /// Looks of the country flag.
   bool flagWavy;
   double flagDarken;
+
+  /// Blur the whole stats column, not only behind its panels.
+  bool statsBlurFull;
   String watermark;
 
   /// '' is the drawn TD badge, [noWatermarkLogo] none, else a picture in [TagImages].
@@ -235,6 +239,7 @@ class CardProject {
     watermarkOn = o.watermarkOn;
     flagWavy = o.flagWavy;
     flagDarken = o.flagDarken;
+    statsBlurFull = o.statsBlurFull;
     watermark = o.watermark;
     watermarkLogo = o.watermarkLogo;
     speedLabel = o.speedLabel;
@@ -289,6 +294,7 @@ class CardProject {
         'watermarkOn': watermarkOn,
         'flagWavy': flagWavy,
         'flagDarken': flagDarken,
+        'statsBlurFull': statsBlurFull,
         'watermark': watermark,
         'watermarkLogo': watermarkLogo,
         'speedLabel': speedLabel, // written when empty too: cleared is not default
@@ -360,6 +366,7 @@ class CardProject {
       watermarkOn: (j['watermarkOn'] as bool?) ?? false,
       flagWavy: (j['flagWavy'] as bool?) ?? false,
       flagDarken: (j['flagDarken'] as num?)?.toDouble() ?? 0,
+      statsBlurFull: (j['statsBlurFull'] as bool?) ?? false,
       watermark: (j['watermark'] as String?) ?? '',
       watermarkLogo: (j['watermarkLogo'] as String?) ?? '',
       speedLabel: (j['speedLabel'] as String?) ?? speedLabelDefault,

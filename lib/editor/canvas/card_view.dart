@@ -86,7 +86,21 @@ class CardView extends StatelessWidget {
   List<Widget> _frostedGlass(TemplateSpec t) {
     final layers = <Widget>[];
     final fadeGroups = <String, List<RegionRect>>{};
-    for (final r in t.blurRegions) {
+    // Either frosted glass behind each stat panel, or one sheet behind the whole
+    // column, gaps between the panels included.
+    var regions = t.blurRegions;
+    bool isStat(RegionRect r) => r.x > t.width / 2;
+    final stats = regions.where(isStat).toList();
+    if (project.statsBlurFull && stats.isNotEmpty) {
+      final left = stats.first.x - 4;
+      final top = stats.first.y - 8;
+      regions = [
+        for (final r in regions)
+          if (!isStat(r)) r,
+        RegionRect(x: left, y: top, w: t.width - left, h: t.height - top, fadeLeft: stats.first.fadeLeft),
+      ];
+    }
+    for (final r in regions) {
       final fade = r.fadeLeft.clamp(0.0, r.w).toDouble();
       if (fade <= 0) {
         layers.add(_blur(Rect.fromLTWH(r.x, r.y, r.w, r.h), t.blurSigma));

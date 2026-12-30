@@ -93,25 +93,31 @@ class _Cloth extends CustomPainter {
   final bool wavy;
   final double darken;
 
-  static const _cols = 32, _rows = 10;
+  static const _cols = 48, _rows = 18;
 
   @override
   void paint(Canvas canvas, Size size) {
     final shape = Path()..addPolygon(spec.points, true);
     final bounds = shape.getBounds();
-    final amp = wavy ? bounds.height * 0.08 : 0.0;
+    final amp = wavy ? bounds.height * 0.06 : 0.0;
     // A little bigger than the block, so the waves leave no gaps at its edges.
     final area = Rect.fromLTRB(bounds.left, bounds.top - amp, bounds.right, bounds.bottom + amp);
     final points = <Offset>[], texture = <Offset>[];
-    final colors = <Color>[];
+    final colors = <Color>[], shine = <Color>[];
     for (var j = 0; j <= _rows; j++) {
       for (var i = 0; i <= _cols; i++) {
         final u = i / _cols, v = j / _rows;
-        final phase = u * math.pi * 3.2 - v * 1.4;
+        // Soft diagonal folds, and finer ones across them like on silk.
+        final phase = 2 * math.pi * (1.35 * u + 0.55 * v);
+        final fine = 2 * math.pi * (2.9 * u - 1.1 * v) + 1.7;
         points.add(Offset(area.left + u * area.width, area.top + v * area.height + amp * math.sin(phase)));
         texture.add(Offset(u * image.width, v * image.height));
         // Folds: lighter on the side facing the light, darker on the other.
-        final light = (wavy ? 0.8 + 0.2 * math.cos(phase) : 1.0) * (1 - darken);
+        final light =
+            (wavy ? 0.86 + 0.12 * math.cos(phase) + 0.05 * math.cos(fine) : 1.0) * (1 - darken);
+        final glint = 0.14 * math.pow(math.max(0.0, math.cos(phase - 0.55)), 6) +
+            0.06 * math.pow(math.max(0.0, math.cos(fine)), 8);
+        shine.add(Color.fromARGB((glint * (1 - darken) * 255).round(), 255, 255, 255));
         final g = (light.clamp(0.0, 1.0) * 255).round();
         colors.add(Color.fromARGB(255, g, g, g));
       }
@@ -133,6 +139,14 @@ class _Cloth extends CustomPainter {
         ..filterQuality = FilterQuality.medium
         ..shader = ImageShader(image, TileMode.clamp, TileMode.clamp, Matrix4.identity().storage),
     );
+    if (wavy) {
+      // Highlights on the crests of the folds.
+      canvas.drawVertices(
+        ui.Vertices(VertexMode.triangles, points, colors: shine, indices: indices),
+        BlendMode.dst,
+        Paint(),
+      );
+    }
     canvas.restore();
     canvas.restore();
   }
