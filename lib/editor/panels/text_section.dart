@@ -179,6 +179,14 @@ class TextSection extends StatelessWidget {
           _row([
             _field('Weight', p.weight, (v) => c.update((x) => x.weight = v), keyboard: number),
           ]),
+        if (c.template.blurRegions.isNotEmpty)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: const Text('Blur the whole stats column'),
+            subtitle: Text(p.statsBlurFull ? 'Gaps between the panels too' : 'Only behind the panels'),
+            value: p.statsBlurFull,
+            onChanged: (v) => c.update((x) => x.statsBlurFull = v),
+          ),
       ],
     );
   }

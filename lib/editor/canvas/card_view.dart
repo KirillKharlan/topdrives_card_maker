@@ -92,7 +92,7 @@ class CardView extends StatelessWidget {
     bool isStat(RegionRect r) => r.x > t.width / 2;
     final stats = regions.where(isStat).toList();
     if (project.statsBlurFull && stats.isNotEmpty) {
-      final left = stats.first.x - 4;
+      final left = stats.first.x - 1;
       final top = stats.first.y - 8;
       regions = [
         for (final r in regions)

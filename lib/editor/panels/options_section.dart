@@ -394,13 +394,6 @@ class OptionsSection extends StatelessWidget {
                 ],
               ),
             ],
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Blur the whole stats column'),
-              subtitle: Text(p.statsBlurFull ? 'Gaps between the panels too' : 'Only behind the panels'),
-              value: p.statsBlurFull,
-              onChanged: (v) => c.update((x) => x.statsBlurFull = v),
-            ),
             if (c.store.settings.customCountries.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
