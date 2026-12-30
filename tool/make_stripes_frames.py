@@ -39,9 +39,10 @@ def make(cls, old):
     if old:
         # the RQ letters, taken from the standard frame and drawn dark
         box = (0, round(765 * KY), round(139 * K), round(820 * KY))
-        src = base.crop(box)
+        letters = Image.open('assets/frames/epic.png').convert('RGBA')  # purple: nothing else matches it
+        src = letters.crop(box)
         mask = Image.new('L', src.size)
-        ref = base.getpixel((round(30 * K), round(560 * KY)))[:3]
+        ref = letters.getpixel((round(30 * K), round(560 * KY)))[:3]
         mask.putdata([255 if sum(abs(src.getpixel((x, y))[i] - ref[i]) for i in range(3)) < 90 else 0
                       for y in range(src.height) for x in range(src.width)])
         big = (src.width * SS, src.height * SS)
