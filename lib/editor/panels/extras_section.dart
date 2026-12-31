@@ -169,6 +169,12 @@ class ExtrasSection extends StatelessWidget {
               ),
           ],
         ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Tags with a side stripe'),
+          value: c.project.stripeTags,
+          onChanged: (v) => c.update((p) => p.stripeTags = v),
+        ),
         const Divider(height: 24),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
