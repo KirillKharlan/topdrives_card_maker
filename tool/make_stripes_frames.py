@@ -58,11 +58,14 @@ def make(cls, old):
     # darkening behind the stars and the tyres
     for y in range(640, 828):
         rect(img, 0, y, 1062, y + 1, (0, 0, 0, int(215 * ((y - 640) / 188) ** 1.3)))
-    rect(img, 0, 0, 139, 96, (20, 20, 22, 185))        # logo tile
-    rect(img, 139, 0, 1062, 96, (20, 20, 22, 115))     # title
-    for y0, y1 in ((0, 96), (104, 283), (288, 465), (470, 647), (654, 828)):  # stats column
-        rect(img, 1065, y0, 1338, y1, (12, 12, 14, 150))
-    poly(img, [(1209.5, 0), (1338, 0), (1338, 96), (1189, 96)], (255, 255, 255, 14))
+    # Header and stats column touch each other; the only gaps are the three thin ones
+    # between the stats, as on the reference.
+    rect(img, 0, 0, 139, 96, (20, 18, 20, 190))        # logo tile
+    rect(img, 139, 0, 1062, 96, (20, 18, 20, 125))     # title
+    rect(img, 1062, 0, 1338, 96, (16, 14, 16, 175))    # year and flag
+    poly(img, [(1209.5, 0), (1338, 0), (1338, 96), (1189, 96)], (255, 255, 255, 12))
+    for y0, y1 in ((96, 282.5), (285.5, 464), (467, 646), (649, 828)):
+        rect(img, 1062, y0, 1338, y1, (14, 12, 14, 175))
     # measured on the reference pictures: same slope as the block, growing thickness
     for x1, y0, y1, a in ((27, 587, 596, 170), (55, 601, 614, 215), (86, 620, 636, 255)):
         poly(img, [(0, y0), (x1, y0 + x1 * .2), (x1, y1 + x1 * .2), (0, y1)], color + (a,))
@@ -77,7 +80,8 @@ def make(cls, old):
         mask.putdata([255 if sum(abs(src.getpixel((x, y))[i] - ref[i]) for i in range(3)) < 90 else 0
                       for y in range(src.height) for x in range(src.width)])
         big = (src.width * SS, src.height * SS)
-        img.paste(Image.new('RGBA', big, (24, 20, 18, 255)), (0, box[1] * SS), mask.resize(big, Image.BICUBIC))
+        img.paste(Image.new('RGBA', big, (24, 20, 18, 255)), (0, (box[1] + round(8 * KY)) * SS),
+                  mask.resize(big, Image.BICUBIC))
     # rounded black corners, as on the other frames
     corner = Image.new('L', img.size, 255)
     ImageDraw.Draw(corner).rounded_rectangle([0, 0, W * SS - 1, H * SS - 1], int(18 * K * SS), fill=0)
@@ -94,4 +98,5 @@ t = json.load(open('assets/templates/standard.json'))
 t.update(id='stripes', name='Stripes')
 t['frames'] = {c: f'assets/frames/stripes/{c}.png' for c in [*CLASSES, 'none']}
 t['fields']['rq'] = dict(x=0, y=678, w=132, h=90, size=100, align='center', baseline=759, color='#1A1614')
+t['blurRegions'] = [dict(x=0, y=0, w=1338, h=96), dict(x=1062, y=96, w=276, h=732)]
 json.dump(t, open('assets/templates/stripes.json', 'w'), indent=2)
